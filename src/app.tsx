@@ -1,0 +1,176 @@
+import { useState, useEffect, useMemo } from 'preact/hooks';
+import { SesionCaza, Cazador, AjustesTemporada } from './types';
+import {
+  cargarSesionActiva,
+  guardarSesionActiva,
+  cargarCatalogoCazadores,
+  guardarNombreEnCatalogo,
+  eliminarNombreDeCatalogo,
+  guardarAjustes,
+  reiniciarJornada,
+} from './services/storage';
+import { calcularConciliacionTapete } from './services/calculations';
+import { Cabecera, Pestana } from './components/Cabecera';
+import { MatrizManos } from './components/MatrizManos';
+import { BannerConciliacion } from './components/BannerConciliacion';
+import { ServiciosYCostes } from './components/ServiciosYCostes';
+import { LiquidacionView } from './components/LiquidacionView';
+import { ModalAjustes } from './components/ModalAjustes';
+
+export function App() {
+  const [sesion, setSesion] = useState<SesionCaza>(() => cargarSesionActiva());
+  const [catalogoCazadores, setCatalogoCazadores] = useState<string[]>(() =>
+    cargarCatalogoCazadores()
+  );
+  const [pestanaActiva, setPestanaActiva] = useState<Pestana>('matriz');
+  const [modalAjustesAbierto, setModalAjustesAbierto] = useState(false);
+
+  // Guardar en localStorage automáticamente ante cualquier cambio de la sesión
+  useEffect(() => {
+    guardarSesionActiva(sesion);
+  }, [sesion]);
+
+  // Conciliación en tiempo real del tapete frente a las capturas
+  const conciliacion = useMemo(() => {
+    return calcularConciliacionTapete(
+      sesion.cazadores,
+      sesion.perdicesPerrosPorMano,
+      sesion.conteoFisicoTapete,
+      sesion.numeroManos
+    );
+  }, [
+    sesion.cazadores,
+    sesion.perdicesPerrosPorMano,
+    sesion.conteoFisicoTapete,
+    sesion.numeroManos,
+  ]);
+
+  // Actualizadores de estado de la jornada
+  const handleActualizarCazadores = (cazadores: Cazador[]) => {
+    setSesion((prev) => ({ ...prev, cazadores }));
+  };
+
+  const handleActualizarPerdicesPerros = (perdicesPerrosPorMano: number[]) => {
+    setSesion((prev) => ({ ...prev, perdicesPerrosPorMano }));
+  };
+
+  const handleActualizarNumeroManos = (numeroManos: number) => {
+    setSesion((prev) => ({ ...prev, numeroManos }));
+  };
+
+  const handleCambiarConteoFisico = (conteoFisicoTapete: number) => {
+    setSesion((prev) => ({ ...prev, conteoFisicoTapete }));
+  };
+
+  const handleActualizarNumeroSecretarios = (numeroSecretarios: number) => {
+    setSesion((prev) => ({ ...prev, numeroSecretarios }));
+  };
+
+  const handleActualizarTarifaSecretario = (tarifa: number) => {
+    setSesion((prev) => ({ ...prev, tarifaSecretarioPersonalizada: tarifa }));
+  };
+
+  const handleActualizarBotePropinas = (botePropinasTotal: number) => {
+    setSesion((prev) => ({ ...prev, botePropinasTotal }));
+  };
+
+  // Catálogo de nombres guardados
+  const handleGuardarNuevoNombre = (nombre: string) => {
+    guardarNombreEnCatalogo(nombre);
+    setCatalogoCazadores(cargarCatalogoCazadores());
+  };
+
+  const handleEliminarNombreCatalogo = (nombre: string) => {
+    eliminarNombreDeCatalogo(nombre);
+    setCatalogoCazadores(cargarCatalogoCazadores());
+  };
+
+  // Ajustes de temporada
+  const handleGuardarAjustes = (nuevosAjustes: AjustesTemporada) => {
+    guardarAjustes(nuevosAjustes);
+    setSesion((prev) => ({
+      ...prev,
+      ajustes: nuevosAjustes,
+    }));
+  };
+
+  // Reiniciar jornada de caza
+  const handleReiniciarJornada = () => {
+    const nueva = reiniciarJornada();
+    setSesion(nueva);
+    setPestanaActiva('matriz');
+  };
+
+  return (
+    <div class="min-h-screen flex flex-col bg-slate-950 text-slate-100 pb-12">
+      {/* Cabecera Móvil y Barra de Pestañas */}
+      <Cabecera
+        pestanaActiva={pestanaActiva}
+        onCambiarPestana={setPestanaActiva}
+        fecha={sesion.fecha}
+        totalCazadores={sesion.cazadores.length}
+        onAbrirAjustes={() => setModalAjustesAbierto(true)}
+      />
+
+      {/* Contenido Principal según Pestaña Activa */}
+      <main class="flex-1 max-w-6xl w-full mx-auto p-2.5 sm:p-4">
+        {pestanaActiva === 'matriz' && (
+          <div>
+            <BannerConciliacion
+              conteoFisicoTapete={sesion.conteoFisicoTapete}
+              onCambiarConteoFisico={handleCambiarConteoFisico}
+              conciliacion={conciliacion}
+              totalCazadores={sesion.cazadores.length}
+            />
+            <MatrizManos
+              cazadores={sesion.cazadores}
+              perdicesPerrosPorMano={sesion.perdicesPerrosPorMano}
+              numeroManos={sesion.numeroManos}
+              catalogoCazadores={catalogoCazadores}
+              onActualizarCazadores={handleActualizarCazadores}
+              onActualizarPerdicesPerros={handleActualizarPerdicesPerros}
+              onActualizarNumeroManos={handleActualizarNumeroManos}
+              onGuardarNuevoNombre={handleGuardarNuevoNombre}
+            />
+          </div>
+        )}
+
+        {pestanaActiva === 'servicios' && (
+          <div>
+            <ServiciosYCostes
+              sesion={sesion}
+              onActualizarCazadores={handleActualizarCazadores}
+              onActualizarNumeroSecretarios={handleActualizarNumeroSecretarios}
+              onActualizarTarifaSecretario={handleActualizarTarifaSecretario}
+              onActualizarBotePropinas={handleActualizarBotePropinas}
+            />
+          </div>
+        )}
+
+        {pestanaActiva === 'liquidacion' && (
+          <div>
+            <LiquidacionView
+              sesion={sesion}
+              conciliacion={conciliacion}
+              onActualizarCazadores={handleActualizarCazadores}
+            />
+          </div>
+        )}
+      </main>
+
+      {/* Modal de Configuración y Tarifas */}
+      <ModalAjustes
+        abierto={modalAjustesAbierto}
+        onCerrar={() => setModalAjustesAbierto(false)}
+        ajustes={sesion.ajustes}
+        onGuardarAjustes={handleGuardarAjustes}
+        catalogoCazadores={catalogoCazadores}
+        onEliminarNombreCatalogo={handleEliminarNombreCatalogo}
+        onReiniciarJornada={handleReiniciarJornada}
+      />
+
+      {/* Pie de página discreto */}
+
+    </div>
+  );
+}
