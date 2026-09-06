@@ -25,14 +25,11 @@ export function BannerConciliacion({
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-lg mb-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-800">
         <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xl">🎯</span>
-            <h2 class="text-base sm:text-lg font-bold text-white">
-              Conciliación del Tapete (Recuento Físico)
-            </h2>
-          </div>
+          <h2 class="text-sm sm:text-base font-semibold text-white">
+            Conciliación del Tapete
+          </h2>
           <p class="text-xs text-slate-400 mt-0.5">
-            Compara las piezas recogidas en el tapete con las declaradas en las manos.
+            Recuento físico frente a capturas declaradas en manos.
           </p>
         </div>
 

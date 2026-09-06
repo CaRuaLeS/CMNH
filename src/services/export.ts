@@ -57,18 +57,16 @@ export function exportarSesionACSV(
     )};${esc(fmtMoneda(cierre.ingresosVacio))}`
   );
   lineas.push(
-    `${esc('Ingresos Brutos Caza y Despiece')};;;${esc(
-      fmtMoneda(cierre.ingresosBrutosCaza + cierre.ingresosTotalesServicios)
-    )}`
-  );
-  lineas.push(
-    `${esc('Pago a Secretarios (Gasto personal)')};${esc(
+    `${esc('Ingreso Total Secretarios')};${esc(
       cierre.numeroSecretarios + ' secretarios'
     )};${esc(
-      fmtMoneda(
-        sesion.tarifaSecretarioPersonalizada ?? sesion.ajustes.tarifaSecretarioDia
-      )
-    )};${esc('-' + fmtMoneda(cierre.gastoTotalSecretarios))}`
+      fmtMoneda(cierre.tarifaSecretario)
+    )};${esc(fmtMoneda(cierre.ingresosSecretarios))}`
+  );
+  lineas.push(
+    `${esc('Total Ingresos Facturados')};;;${esc(
+      fmtMoneda(cierre.ingresosBrutosCaza + cierre.ingresosTotalesServicios + cierre.ingresosSecretarios)
+    )}`
   );
   lineas.push(
     `${esc('Bote de Propinas Repartido')};;;${esc(

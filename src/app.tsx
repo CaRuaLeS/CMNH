@@ -140,9 +140,6 @@ export function App() {
             <ServiciosYCostes
               sesion={sesion}
               onActualizarCazadores={handleActualizarCazadores}
-              onActualizarNumeroSecretarios={handleActualizarNumeroSecretarios}
-              onActualizarTarifaSecretario={handleActualizarTarifaSecretario}
-              onActualizarBotePropinas={handleActualizarBotePropinas}
             />
           </div>
         )}
@@ -153,6 +150,9 @@ export function App() {
               sesion={sesion}
               conciliacion={conciliacion}
               onActualizarCazadores={handleActualizarCazadores}
+              onActualizarNumeroSecretarios={handleActualizarNumeroSecretarios}
+              onActualizarTarifaSecretario={handleActualizarTarifaSecretario}
+              onActualizarBotePropinas={handleActualizarBotePropinas}
             />
           </div>
         )}

@@ -52,9 +52,8 @@ export function ModalAjustes({
       <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Cabecera del Modal */}
         <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/80">
-          <div class="flex items-center gap-2">
-            <span class="text-xl">⚙️</span>
-            <h3 class="text-base sm:text-lg font-bold text-white">
+          <div>
+            <h3 class="text-sm sm:text-base font-semibold text-white">
               Ajustes de Temporada y Sistema
             </h3>
           </div>
@@ -247,7 +246,7 @@ export function ModalAjustes({
               onClick={handleConfirmarReinicio}
               class="w-full py-2.5 px-4 bg-red-950 hover:bg-red-900 border border-red-800 text-red-300 font-semibold text-xs sm:text-sm rounded-lg transition"
             >
-              🔄 Iniciar Nueva Jornada (Limpiar Datos)
+              Iniciar Nueva Jornada (Limpiar Datos)
             </button>
           </div>
         </div>

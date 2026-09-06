@@ -35,14 +35,14 @@ export function Cabecera({
     <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 shadow-md">
       {/* Barra superior con título, fecha y ajustes */}
       <div class="max-w-6xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow">
-            🎯
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-xs tracking-wider text-emerald-400">
+            CM
           </div>
           <div>
-            <h1 class="text-base font-bold text-white leading-none flex items-center gap-2">
+            <h1 class="text-sm font-semibold text-white leading-none flex items-center gap-2">
               CMNH
-              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-slate-700">
+              <span class="text-[11px] font-normal px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
                 {totalCazadores} {totalCazadores === 1 ? 'cazador' : 'cazadores'}
               </span>
             </h1>
@@ -54,11 +54,11 @@ export function Cabecera({
         <button
           type="button"
           onClick={onAbrirAjustes}
-          class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition flex items-center justify-center"
+          class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 border border-slate-700 transition flex items-center justify-center"
           title="Ajustes de Precios y Cazadores"
           aria-label="Ajustes"
         >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -76,44 +76,41 @@ export function Cabecera({
       </div>
 
       {/* Selector de pestañas táctiles móviles */}
-      <nav class="max-w-6xl mx-auto px-2 flex gap-1 border-t border-slate-800/80">
+      <nav class="max-w-6xl mx-auto px-2 flex gap-1 border-t border-slate-800">
         <button
           type="button"
           onClick={() => onCambiarPestana('matriz')}
-          class={`flex-1 py-2.5 text-xs sm:text-sm font-semibold transition border-b-2 flex items-center justify-center gap-1.5 ${
+          class={`flex-1 py-2.5 text-xs sm:text-sm font-medium transition border-b-2 flex items-center justify-center ${
             pestanaActiva === 'matriz'
-              ? 'border-emerald-500 text-emerald-400 bg-slate-800/50'
+              ? 'border-emerald-500 text-emerald-400 bg-slate-800/40'
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
-          <span>📋</span>
-          <span>Pizarra de Manos</span>
+          Manos
         </button>
 
         <button
           type="button"
           onClick={() => onCambiarPestana('servicios')}
-          class={`flex-1 py-2.5 text-xs sm:text-sm font-semibold transition border-b-2 flex items-center justify-center gap-1.5 ${
+          class={`flex-1 py-2.5 text-xs sm:text-sm font-medium transition border-b-2 flex items-center justify-center ${
             pestanaActiva === 'servicios'
-              ? 'border-emerald-500 text-emerald-400 bg-slate-800/50'
+              ? 'border-emerald-500 text-emerald-400 bg-slate-800/40'
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
-          <span>⚖️</span>
-          <span>Despiece y Costes</span>
+          Despiece
         </button>
 
         <button
           type="button"
           onClick={() => onCambiarPestana('liquidacion')}
-          class={`flex-1 py-2.5 text-xs sm:text-sm font-semibold transition border-b-2 flex items-center justify-center gap-1.5 ${
+          class={`flex-1 py-2.5 text-xs sm:text-sm font-medium transition border-b-2 flex items-center justify-center ${
             pestanaActiva === 'liquidacion'
-              ? 'border-emerald-500 text-emerald-400 bg-slate-800/50'
+              ? 'border-emerald-500 text-emerald-400 bg-slate-800/40'
               : 'border-transparent text-slate-400 hover:text-slate-200'
           }`}
         >
-          <span>💶</span>
-          <span>Liquidación</span>
+          Liquidación
         </button>
       </nav>
     </header>

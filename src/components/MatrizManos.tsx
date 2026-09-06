@@ -116,8 +116,21 @@ export function MatrizManos({
     }
   };
 
+  // Actualizar conejos de un cazador
+  const handleCambioConejos = (cazadorId: string, valor: number) => {
+    const actualizados = cazadores.map((c) => {
+      if (c.id === cazadorId) {
+        return { ...c, conejos: Math.max(0, valor) };
+      }
+      return c;
+    });
+    onActualizarCazadores(actualizados);
+  };
+
   const { subtotalesCazadoresPorMano, perrosPorMano, totalPerdicesCazadores, totalPerdicesPerros } =
     calcularSubtotalesManos(cazadores, perdicesPerrosPorMano, numeroManos);
+
+  const totalConejos = cazadores.reduce((acc, c) => acc + (c.conejos || 0), 0);
 
   return (
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-lg mb-6">
@@ -204,6 +217,9 @@ export function MatrizManos({
                   Mano {idx + 1}
                 </th>
               ))}
+              <th class="p-3 text-center min-w-[65px] font-bold text-amber-400">
+                Conejos
+              </th>
               <th class="p-3 text-center min-w-[75px] text-emerald-400 font-black">
                 Total
               </th>
@@ -215,7 +231,7 @@ export function MatrizManos({
             {cazadores.length === 0 ? (
               <tr>
                 <td
-                  colSpan={numeroManos + 3}
+                  colSpan={numeroManos + 4}
                   class="p-8 text-center text-slate-500 italic bg-slate-950/30"
                 >
                   No hay cazadores registrados todavía. Escribe un nombre arriba y pulsa &quot;+ Añadir&quot;.
@@ -249,6 +265,21 @@ export function MatrizManos({
                       </td>
                     ))}
 
+                    <td class="p-1.5 text-center">
+                      <input
+                        type="number"
+                        min="0"
+                        value={cazador.conejos || ''}
+                        placeholder="0"
+                        onFocus={(e) => (e.target as HTMLInputElement).select()}
+                        onInput={(e) => {
+                          const val = parseInt((e.target as HTMLInputElement).value, 10);
+                          handleCambioConejos(cazador.id, isNaN(val) ? 0 : val);
+                        }}
+                        class="w-14 h-11 text-center font-bold text-base bg-slate-950 text-amber-300 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+                      />
+                    </td>
+
                     <td class="p-2.5 text-center font-black text-emerald-400 text-base">
                       {totalCazador}
                     </td>
@@ -279,6 +310,9 @@ export function MatrizManos({
                   {sub}
                 </td>
               ))}
+              <td class="p-3 text-center text-amber-400 text-base font-black">
+                {totalConejos}
+              </td>
               <td class="p-3 text-center text-emerald-400 text-lg font-black bg-emerald-950/20">
                 {totalPerdicesCazadores}
               </td>
@@ -287,8 +321,7 @@ export function MatrizManos({
 
             {/* FILA DE PERROS (NO FACTURABLE) DIRECTAMENTE DEBAJO DEL SUBTOTAL */}
             <tr class="bg-slate-950/90 font-medium border-t border-slate-800">
-              <td class="p-3 sticky left-0 bg-slate-950 text-sky-400 text-xs flex items-center gap-1.5 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.5)]">
-                <span>🐕</span>
+              <td class="p-3 sticky left-0 bg-slate-950 text-sky-400 text-xs shadow-[2px_0_5px_-2px_rgba(0,0,0,0.5)]">
                 <div>
                   <div class="font-bold">Perros</div>
                   <div class="text-[10px] text-slate-500 font-normal">No facturable</div>
@@ -309,6 +342,7 @@ export function MatrizManos({
                   />
                 </td>
               ))}
+              <td class="p-3 text-center text-slate-600 font-bold">-</td>
               <td class="p-3 text-center text-sky-400 text-base font-black bg-sky-950/20">
                 {totalPerdicesPerros}
               </td>

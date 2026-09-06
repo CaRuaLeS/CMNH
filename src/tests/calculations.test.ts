@@ -215,7 +215,9 @@ describe('Motor de Cálculos CazaManager', () => {
       expect(cierre.ingresosPerdices).toBe(1540.00);  // 770 + 770
       expect(cierre.ingresosConejos).toBe(30.00);
       expect(cierre.ingresosTotalesServicios).toBe(27.50);
-      expect(cierre.gastoTotalSecretarios).toBe(160.00); // 2 secretarios * 80 €
+      expect(cierre.ingresosSecretarios).toBe(160.00); // 2 secretarios * 80 €
+      expect(cierre.margenNetoEmpresa).toBe(1757.50); // 1540 + 30 + 27.50 + 160
+      expect(cierre.gastoTotalSecretarios).toBe(160.00);
       expect(cierre.totalBotePropinas).toBe(60.00);
       expect(cierre.cazadoresPagados).toBe(1);
     });

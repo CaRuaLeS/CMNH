@@ -226,22 +226,21 @@ export function calcularCierreEmpresa(
   const ingresosTotalesServicios = redondearA050(ingresosDesplumado + ingresosVacio);
   const ingresosBrutosCaza = redondearA050(ingresosPerdices + ingresosConejos);
 
-  // Cuotas de secretarios y bote cobradas a los cazadores
-  const totalCobradoSecretarios = liquidaciones.reduce((acc, l) => acc + l.cuotaSecretarios, 0);
   const totalBotePropinas = sesion.botePropinasTotal || 0;
 
   const tarifaSecretario =
     sesion.tarifaSecretarioPersonalizada ?? sesion.ajustes.tarifaSecretarioDia;
-  const gastoTotalSecretarios = (sesion.numeroSecretarios || 0) * tarifaSecretario;
+  const ingresosSecretarios = redondearA050((sesion.numeroSecretarios || 0) * tarifaSecretario);
+  const gastoTotalSecretarios = ingresosSecretarios;
 
-  // Los ingresos brutos totales facturados a clientes
+  // Los ingresos brutos totales facturados
   const ingresosBrutosTotales = redondearA050(
-    ingresosBrutosCaza + ingresosTotalesServicios + totalCobradoSecretarios + totalBotePropinas
+    ingresosBrutosCaza + ingresosTotalesServicios + ingresosSecretarios + totalBotePropinas
   );
 
-  // Margen neto del organizador (Caza + Despiece + margen en secretarios si correspondiese)
+  // Margen neto del organizador (Caza + Despiece + Ingreso total Secretarios)
   const margenNetoEmpresa = redondearA050(
-    ingresosBrutosCaza + ingresosTotalesServicios + (totalCobradoSecretarios - gastoTotalSecretarios)
+    ingresosBrutosCaza + ingresosTotalesServicios + ingresosSecretarios
   );
 
   const cazadoresPagados = liquidaciones.filter((l) => l.pagado).length;
@@ -259,6 +258,8 @@ export function calcularCierreEmpresa(
     ingresosBrutosCaza,
     ingresosBrutosTotales,
     numeroSecretarios: sesion.numeroSecretarios || 0,
+    tarifaSecretario,
+    ingresosSecretarios,
     gastoTotalSecretarios: redondearA050(gastoTotalSecretarios),
     totalBotePropinas: redondearA050(totalBotePropinas),
     margenNetoEmpresa,

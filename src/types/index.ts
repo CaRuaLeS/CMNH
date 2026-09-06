@@ -83,8 +83,10 @@ export interface CierreEmpresa {
   ingresosTotalesServicios: number;
   ingresosBrutosCaza: number;
   ingresosBrutosTotales: number;
-  // Gastos de Personal y Bote
+  // Personal y Bote
   numeroSecretarios: number;
+  tarifaSecretario: number;
+  ingresosSecretarios: number;
   gastoTotalSecretarios: number;
   totalBotePropinas: number;
   // Beneficio / Margen Neto Organizador
