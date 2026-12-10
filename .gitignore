@@ -54,3 +54,7 @@ coverage/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Claude Code personal files
+CLAUDE.local.md
+.claude/settings.local.json

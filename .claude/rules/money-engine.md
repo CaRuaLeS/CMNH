@@ -1,0 +1,12 @@
+---
+paths:
+  - "src/services/calculations.ts"
+  - "src/tests/**"
+---
+- All business rules live in `src/services/calculations.ts`; keep it pure (no storage, no DOM) so it stays unit-testable. Components only display its results.
+- Every money amount goes through `redondearA050` (nearest €0.50, because hunters pay cash).
+- Dog kills ("perros") count toward the tapete balance but are never billed to any hunter.
+- If the tapete count is above hunters + dogs, the surplus is split equally among hunters (may be fractional) and billed at partridge price.
+- Secretaries (`numeroSecretarios × tarifa`, or `tarifaSecretarioPersonalizada` for the day) and the tip pot are split equally among hunters.
+- Counts can never be negative. Default payment method is `'efectivo'`.
+- A rule change needs a matching test in `src/tests/calculations.test.ts` with hand-checked euro amounts.
