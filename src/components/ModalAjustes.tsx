@@ -48,35 +48,35 @@ export function ModalAjustes({
   };
 
   return (
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-3 bg-slate-900/40">
+      <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh] pb-[env(safe-area-inset-bottom)]">
         {/* Cabecera del Modal */}
-        <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/80">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between">
           <div>
-            <h3 class="text-sm sm:text-base font-semibold text-white">
-              Ajustes de Temporada y Sistema
+            <h3 class="text-xl font-extrabold text-slate-900">
+              Ajustes
             </h3>
           </div>
           <button
             type="button"
             onClick={onCerrar}
-            class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+            class="w-11 h-11 text-lg text-slate-600 rounded-xl hover:bg-slate-100 transition" aria-label="Cerrar"
           >
             ✕
           </button>
         </div>
 
         {/* Contenido scrolleable */}
-        <div class="p-4 overflow-y-auto space-y-6 text-sm divide-y divide-slate-800">
+        <div class="p-4 overflow-y-auto space-y-6 text-base divide-y divide-slate-200">
           {/* SECCIÓN 1: TARIFAS DE TEMPORADA */}
           <div>
-            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">
+            <h4 class="text-sm font-bold text-green-800 mb-3">
               Tarifas Vigentes de la Temporada
             </h4>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="precio-perdiz" class="text-xs text-slate-400 block mb-1">
+                <label for="precio-perdiz" class="etiqueta block mb-1">
                   Precio Perdiz Cobrada:
                 </label>
                 <div class="relative">
@@ -93,14 +93,14 @@ export function ModalAjustes({
                         parseFloat((e.target as HTMLInputElement).value) || 0
                       )
                     }
-                    class="w-full bg-slate-950 text-white font-bold text-base border border-slate-700 rounded-lg p-2 pr-7 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    class="campo pr-8 text-lg"
                   />
-                  <span class="absolute right-2.5 top-2.5 text-slate-500 font-bold">€</span>
+                  <span class="absolute right-3 top-3 text-slate-600 font-bold">€</span>
                 </div>
               </div>
 
               <div>
-                <label for="precio-conejo" class="text-xs text-slate-400 block mb-1">
+                <label for="precio-conejo" class="etiqueta block mb-1">
                   Precio Conejo:
                 </label>
                 <div class="relative">
@@ -117,14 +117,14 @@ export function ModalAjustes({
                         parseFloat((e.target as HTMLInputElement).value) || 0
                       )
                     }
-                    class="w-full bg-slate-950 text-white font-bold text-base border border-slate-700 rounded-lg p-2 pr-7 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    class="campo pr-8 text-lg"
                   />
-                  <span class="absolute right-2.5 top-2.5 text-slate-500 font-bold">€</span>
+                  <span class="absolute right-3 top-3 text-slate-600 font-bold">€</span>
                 </div>
               </div>
 
               <div>
-                <label for="tarifa-secretario" class="text-xs text-slate-400 block mb-1">
+                <label for="tarifa-secretario" class="etiqueta block mb-1">
                   Tarifa Día Secretario:
                 </label>
                 <div class="relative">
@@ -141,14 +141,14 @@ export function ModalAjustes({
                         parseFloat((e.target as HTMLInputElement).value) || 0
                       )
                     }
-                    class="w-full bg-slate-950 text-white font-bold text-base border border-slate-700 rounded-lg p-2 pr-7 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    class="campo pr-8 text-lg"
                   />
-                  <span class="absolute right-2.5 top-2.5 text-slate-500 font-bold">€</span>
+                  <span class="absolute right-3 top-3 text-slate-600 font-bold">€</span>
                 </div>
               </div>
 
               <div>
-                <label for="precio-desplumado" class="text-xs text-slate-400 block mb-1">
+                <label for="precio-desplumado" class="etiqueta block mb-1">
                   Precio Solo Desplumado:
                 </label>
                 <div class="relative">
@@ -165,14 +165,14 @@ export function ModalAjustes({
                         parseFloat((e.target as HTMLInputElement).value) || 0
                       )
                     }
-                    class="w-full bg-slate-950 text-white font-bold text-base border border-slate-700 rounded-lg p-2 pr-7 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    class="campo pr-8 text-lg"
                   />
-                  <span class="absolute right-2.5 top-2.5 text-slate-500 font-bold">€</span>
+                  <span class="absolute right-3 top-3 text-slate-600 font-bold">€</span>
                 </div>
               </div>
 
               <div class="sm:col-span-2">
-                <label for="precio-vacio" class="text-xs text-slate-400 block mb-1">
+                <label for="precio-vacio" class="etiqueta block mb-1">
                   Precio Desplumado + Envasado al Vacío:
                 </label>
                 <div class="relative">
@@ -189,9 +189,9 @@ export function ModalAjustes({
                         parseFloat((e.target as HTMLInputElement).value) || 0
                       )
                     }
-                    class="w-full bg-slate-950 text-white font-bold text-base border border-slate-700 rounded-lg p-2 pr-7 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    class="campo pr-8 text-lg"
                   />
-                  <span class="absolute right-2.5 top-2.5 text-slate-500 font-bold">€</span>
+                  <span class="absolute right-3 top-3 text-slate-600 font-bold">€</span>
                 </div>
               </div>
             </div>
@@ -200,28 +200,28 @@ export function ModalAjustes({
           {/* SECCIÓN 2: CATÁLOGO DE CAZADORES GUARDADOS */}
           <div class="pt-4">
             <div class="flex items-center justify-between mb-2">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <h4 class="text-sm font-bold text-slate-900">
                 Catálogo de Cazadores Guardados ({catalogoCazadores.length})
               </h4>
-              <span class="text-[11px] text-slate-500">Para autocompletar</span>
+              <span class="text-xs text-slate-600">Para autocompletar</span>
             </div>
 
             {catalogoCazadores.length === 0 ? (
-              <p class="text-xs text-slate-500 italic">
+              <p class="text-sm text-slate-600">
                 Aún no hay nombres guardados. Se guardan automáticamente al añadir cazadores.
               </p>
             ) : (
-              <div class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-2 bg-slate-950 rounded-lg border border-slate-800">
+              <div class="flex flex-wrap gap-2 max-h-40 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
                 {catalogoCazadores.map((nombre) => (
                   <span
                     key={nombre}
-                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800 text-xs text-slate-200 border border-slate-700"
+                    class="inline-flex items-center gap-1 pl-3 rounded-full bg-white text-sm font-medium text-slate-900 border border-slate-300"
                   >
                     <span>{nombre}</span>
                     <button
                       type="button"
                       onClick={() => onEliminarNombreCatalogo(nombre)}
-                      class="text-slate-500 hover:text-red-400 transition"
+                      class="w-9 h-9 text-slate-500 hover:text-red-700 transition"
                       title="Eliminar del catálogo"
                       aria-label={`Eliminar ${nombre} del catálogo`}
                     >
@@ -235,16 +235,16 @@ export function ModalAjustes({
 
           {/* SECCIÓN 3: REINICIAR JORNADA */}
           <div class="pt-4">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-red-400 mb-1">
+            <h4 class="text-sm font-bold text-red-700 mb-1">
               Nueva Jornada
             </h4>
-            <p class="text-xs text-slate-400 mb-3">
+            <p class="text-sm text-slate-600 mb-3">
               Limpia la pizarra actual para iniciar un nuevo día de caza. Las tarifas y cazadores guardados se mantendrán.
             </p>
             <button
               type="button"
               onClick={handleConfirmarReinicio}
-              class="w-full py-2.5 px-4 bg-red-950 hover:bg-red-900 border border-red-800 text-red-300 font-semibold text-xs sm:text-sm rounded-lg transition"
+              class="w-full h-12 px-4 bg-white border-[1.5px] border-red-300 text-red-700 font-semibold text-base rounded-xl transition active:bg-red-50"
             >
               Iniciar Nueva Jornada (Limpiar Datos)
             </button>
@@ -252,20 +252,20 @@ export function ModalAjustes({
         </div>
 
         {/* Pie del Modal */}
-        <div class="p-4 border-t border-slate-800 bg-slate-950 flex items-center justify-end gap-2">
+        <div class="p-4 border-t border-slate-200 grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={onCerrar}
-            class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm rounded-lg transition"
+            class="boton-secundario"
           >
             Cancelar
           </button>
           <button
             type="button"
             onClick={handleGuardar}
-            class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm rounded-lg shadow transition"
+            class="boton-primario"
           >
-            Guardar Cambios
+            Guardar
           </button>
         </div>
       </div>

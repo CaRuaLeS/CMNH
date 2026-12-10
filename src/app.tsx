@@ -16,6 +16,7 @@ import { BannerConciliacion } from './components/BannerConciliacion';
 import { ServiciosYCostes } from './components/ServiciosYCostes';
 import { LiquidacionView } from './components/LiquidacionView';
 import { ModalAjustes } from './components/ModalAjustes';
+import { BarraInferior } from './components/BarraInferior';
 
 export function App() {
   const [sesion, setSesion] = useState<SesionCaza>(() => cargarSesionActiva());
@@ -102,18 +103,16 @@ export function App() {
   };
 
   return (
-    <div class="min-h-screen flex flex-col bg-slate-950 text-slate-100 pb-12">
-      {/* Cabecera Móvil y Barra de Pestañas */}
+    <div class="min-h-screen flex flex-col bg-slate-100 text-slate-900 pb-32">
       <Cabecera
         pestanaActiva={pestanaActiva}
-        onCambiarPestana={setPestanaActiva}
         fecha={sesion.fecha}
         totalCazadores={sesion.cazadores.length}
-        onAbrirAjustes={() => setModalAjustesAbierto(true)}
+        numeroManos={sesion.numeroManos}
       />
 
       {/* Contenido Principal según Pestaña Activa */}
-      <main class="flex-1 max-w-6xl w-full mx-auto p-2.5 sm:p-4">
+      <main class="flex-1 max-w-3xl w-full mx-auto p-3 sm:p-4">
         {pestanaActiva === 'matriz' && (
           <div>
             <BannerConciliacion
@@ -149,7 +148,6 @@ export function App() {
             <LiquidacionView
               sesion={sesion}
               conciliacion={conciliacion}
-              onActualizarCazadores={handleActualizarCazadores}
               onActualizarNumeroSecretarios={handleActualizarNumeroSecretarios}
               onActualizarTarifaSecretario={handleActualizarTarifaSecretario}
               onActualizarBotePropinas={handleActualizarBotePropinas}
@@ -169,8 +167,11 @@ export function App() {
         onReiniciarJornada={handleReiniciarJornada}
       />
 
-      {/* Pie de página discreto */}
-
+      <BarraInferior
+        pestanaActiva={pestanaActiva}
+        onCambiarPestana={setPestanaActiva}
+        onAbrirAjustes={() => setModalAjustesAbierto(true)}
+      />
     </div>
   );
 }

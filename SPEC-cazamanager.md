@@ -102,7 +102,9 @@ export function calcularCuotaSecretariosPorCazador(
 ### Convenciones de UI y Accesibilidad Táctil
 - Todas las celdas numéricas tendrán un tamaño táctil mínimo de `44px` de alto (`h-11`).
 - Los `inputs` numéricos seleccionarán su contenido automáticamente al recibir el foco (`onFocus={(e) => e.currentTarget.select()}`) para permitir sobrescribir valores de inmediato sin necesidad de borrar.
-- Colores de alto contraste (fondo pizarra oscuro / texto blanco y acentos en verde esmeralda y ámbar) legibles bajo la luz directa del sol.
+- Tema claro de alto contraste (tarjetas blancas, texto casi negro, acentos en verde, ámbar y azul) legible bajo la luz directa del sol.
+- Navegación con barra inferior de 4 botones (Manos, Despiece, Cuentas, Ajustes) y botón de acción flotante; respeta las zonas seguras del móvil (muesca y barra de inicio).
+- La app es informativa: no registra si un cazador ha pagado. Al final de la jornada, cada cuenta se envía al cazador como ticket de texto desde el menú de compartir del móvil.
 
 ---
 

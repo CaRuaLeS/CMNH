@@ -161,8 +161,6 @@ export function exportarSesionACSV(
       esc('Cuota Secretarios (€)'),
       esc('Cuota Bote (€)'),
       esc('TOTAL A PAGAR (€)'),
-      esc('Estado de Pago'),
-      esc('Método de Pago'),
     ].join(';')
   );
 
@@ -183,8 +181,6 @@ export function exportarSesionACSV(
         esc(fmtMoneda(l.cuotaSecretarios)),
         esc(fmtMoneda(l.cuotaBotePropinas)),
         esc(fmtMoneda(l.totalAPagar)),
-        esc(l.pagado ? 'PAGADO' : 'PENDIENTE'),
-        esc(l.metodoPago.toUpperCase()),
       ].join(';')
     );
   }
