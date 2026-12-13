@@ -8,6 +8,8 @@ import {
   eliminarNombreDeCatalogo,
   guardarAjustes,
   reiniciarJornada,
+  cargarTamanoTabla,
+  guardarTamanoTabla,
 } from './services/storage';
 import { calcularConciliacionTapete, calcularLiquidacionCazador } from './services/calculations';
 import { formatearEuros } from './services/ticket';
@@ -26,6 +28,13 @@ export function App() {
   );
   const [pestanaActiva, setPestanaActiva] = useState<Pestana>('matriz');
   const [modalAjustesAbierto, setModalAjustesAbierto] = useState(false);
+  // Tamaño de las tablas de Manos y Despiece (preferencia del operador, fuera de la sesión)
+  const [tamanoTabla, setTamanoTabla] = useState<number>(() => cargarTamanoTabla());
+
+  const handleCambiarTamanoTabla = (tamano: number) => {
+    setTamanoTabla(tamano);
+    guardarTamanoTabla(tamano);
+  };
 
   // Guardar en localStorage automáticamente ante cualquier cambio de la sesión
   useEffect(() => {
@@ -96,6 +105,10 @@ export function App() {
     setSesion((prev) => ({ ...prev, botePropinasTotal }));
   };
 
+  const handleActualizarComida = (comidaTotal: number) => {
+    setSesion((prev) => ({ ...prev, comidaTotal }));
+  };
+
   // Catálogo de nombres guardados
   const handleGuardarNuevoNombre = (nombre: string) => {
     guardarNombreEnCatalogo(nombre);
@@ -151,6 +164,7 @@ export function App() {
               onActualizarPerdicesPerros={handleActualizarPerdicesPerros}
               onActualizarNumeroManos={handleActualizarNumeroManos}
               onGuardarNuevoNombre={handleGuardarNuevoNombre}
+              tamanoTabla={tamanoTabla}
             />
           </div>
         )}
@@ -160,6 +174,7 @@ export function App() {
             <ServiciosYCostes
               sesion={sesion}
               onActualizarCazadores={handleActualizarCazadores}
+              tamanoTabla={tamanoTabla}
             />
           </div>
         )}
@@ -172,6 +187,7 @@ export function App() {
               onActualizarNumeroSecretarios={handleActualizarNumeroSecretarios}
               onActualizarTarifaSecretario={handleActualizarTarifaSecretario}
               onActualizarBotePropinas={handleActualizarBotePropinas}
+              onActualizarComida={handleActualizarComida}
             />
           </div>
         )}
@@ -186,6 +202,8 @@ export function App() {
         catalogoCazadores={catalogoCazadores}
         onEliminarNombreCatalogo={handleEliminarNombreCatalogo}
         onReiniciarJornada={handleReiniciarJornada}
+        tamanoTabla={tamanoTabla}
+        onCambiarTamanoTabla={handleCambiarTamanoTabla}
       />
 
       <BarraInferior

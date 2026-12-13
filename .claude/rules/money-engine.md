@@ -7,6 +7,7 @@ paths:
 - Every money amount goes through `redondearA050` (nearest €0.50, because hunters pay cash).
 - Dog kills ("perros") count toward the tapete balance but are never billed to any hunter.
 - If the tapete count is above hunters + dogs, the surplus is split equally among hunters (may be fractional) and billed at partridge price.
-- Secretaries (`numeroSecretarios × tarifa`, or `tarifaSecretarioPersonalizada` for the day) and the tip pot are split equally among hunters.
+- Secretaries (`numeroSecretarios × tarifa`, or `tarifaSecretarioPersonalizada` for the day), the tip pot and the meal (`comidaTotal`) are split equally among hunters.
+- In the company close, the meal is company income (the sum of the hunters' meal quotas) and counts toward `margenNetoEmpresa`; the tip pot does not.
 - Counts can never be negative. Default payment method is `'efectivo'`.
 - A rule change needs a matching test in `src/tests/calculations.test.ts` with hand-checked euro amounts.

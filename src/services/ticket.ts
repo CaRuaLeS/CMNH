@@ -43,7 +43,7 @@ export function generarTicketTexto(
   ];
 
   if (liq.excedentePerdices > 0) {
-    lineas.push(`Excedente del tapete: +${formatearPiezas(liq.excedentePerdices)} = ${formatearEuros(liq.importeExcedentePerdices)}`);
+    lineas.push(`Derrama del tapete: +${formatearPiezas(liq.excedentePerdices)} = ${formatearEuros(liq.importeExcedentePerdices)}`);
   }
   if (liq.conejos > 0) {
     lineas.push(
@@ -52,14 +52,14 @@ export function generarTicketTexto(
   }
   if (liq.desplumadas > 0) {
     lineas.push(
-      `Desplumado: ${liq.desplumadas} × ${formatearEuros(ajustes.precioDesplumado)} = ${formatearEuros(
+      `Peladas: ${liq.desplumadas} × ${formatearEuros(ajustes.precioDesplumado)} = ${formatearEuros(
         liq.importeDesplumadas
       )}`
     );
   }
   if (liq.envasadasVacio > 0) {
     lineas.push(
-      `Desplumado + vacío: ${liq.envasadasVacio} × ${formatearEuros(ajustes.precioVacio)} = ${formatearEuros(
+      `Peladas + vacío: ${liq.envasadasVacio} × ${formatearEuros(ajustes.precioVacio)} = ${formatearEuros(
         liq.importeEnvasadasVacio
       )}`
     );
@@ -69,6 +69,9 @@ export function generarTicketTexto(
   }
   if (liq.cuotaBotePropinas > 0) {
     lineas.push(`Bote de propinas: ${formatearEuros(liq.cuotaBotePropinas)}`);
+  }
+  if (liq.cuotaComida > 0) {
+    lineas.push(`Comida: ${formatearEuros(liq.cuotaComida)}`);
   }
 
   lineas.push('────────────', `*TOTAL: ${formatearEuros(liq.totalAPagar)}*`);

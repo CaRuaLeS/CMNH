@@ -29,6 +29,7 @@ export interface SesionCaza {
   numeroSecretarios: number;   // Conteo físico de secretarios asistentes
   tarifaSecretarioPersonalizada?: number; // Opcional por jornada
   botePropinasTotal: number;   // Bote total para prorratear
+  comidaTotal: number;         // Coste total de la comida, a partes iguales
   ajustes: AjustesTemporada;
 }
 
@@ -63,6 +64,7 @@ export interface LiquidacionCazador {
   // Fondos Compartidos
   cuotaSecretarios: number;
   cuotaBotePropinas: number;
+  cuotaComida: number;
   // Perros
   perdicesPerrosExcluidas: number;
   // Total y Pago
@@ -89,6 +91,7 @@ export interface CierreEmpresa {
   ingresosSecretarios: number;
   gastoTotalSecretarios: number;
   totalBotePropinas: number;
+  totalComida: number;         // Ingreso de la empresa (entra en el margen)
   // Beneficio / Margen Neto Organizador
   margenNetoEmpresa: number;
   totalCazadores: number;

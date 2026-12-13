@@ -35,7 +35,7 @@ export function exportarSesionACSV(
     `${esc('Concepto')};${esc('Unidades')};${esc('Precio Unitario')};${esc('Importe Total')}`
   );
   lineas.push(
-    `${esc('Perdices facturadas (Cobradas + Excedente)')};${esc(
+    `${esc('Perdices facturadas (Cobradas + Derrama)')};${esc(
       cierre.totalPerdicesFacturadas
     )};${esc(fmtMoneda(sesion.ajustes.precioPerdiz))};${esc(
       fmtMoneda(cierre.ingresosPerdices)
@@ -47,12 +47,12 @@ export function exportarSesionACSV(
     )};${esc(fmtMoneda(cierre.ingresosConejos))}`
   );
   lineas.push(
-    `${esc('Solo Desplumado')};${esc(cierre.totalDesplumadas)};${esc(
+    `${esc('Solo Peladas')};${esc(cierre.totalDesplumadas)};${esc(
       fmtMoneda(sesion.ajustes.precioDesplumado)
     )};${esc(fmtMoneda(cierre.ingresosDesplumado))}`
   );
   lineas.push(
-    `${esc('Desplumado + Envasado al Vacío')};${esc(cierre.totalEnvasadasVacio)};${esc(
+    `${esc('Peladas + Envasado al Vacío')};${esc(cierre.totalEnvasadasVacio)};${esc(
       fmtMoneda(sesion.ajustes.precioVacio)
     )};${esc(fmtMoneda(cierre.ingresosVacio))}`
   );
@@ -64,8 +64,13 @@ export function exportarSesionACSV(
     )};${esc(fmtMoneda(cierre.ingresosSecretarios))}`
   );
   lineas.push(
+    `${esc('Comida')};${esc(cierre.totalCazadores + ' cazadores')};;${esc(fmtMoneda(cierre.totalComida))}`
+  );
+  lineas.push(
     `${esc('Total Ingresos Facturados')};;;${esc(
-      fmtMoneda(cierre.ingresosBrutosCaza + cierre.ingresosTotalesServicios + cierre.ingresosSecretarios)
+      fmtMoneda(
+        cierre.ingresosBrutosCaza + cierre.ingresosTotalesServicios + cierre.ingresosSecretarios + cierre.totalComida
+      )
     )}`
   );
   lineas.push(
@@ -133,10 +138,10 @@ export function exportarSesionACSV(
   lineas.push(`${esc('Total Contabilizado (Cazadores + Perros)')};${esc(subtotalGlobal + perrosGlobal)}`);
   lineas.push(`${esc('Conteo Físico Real en Tapete')};${esc(sesion.conteoFisicoTapete)}`);
   const dif = (sesion.conteoFisicoTapete || 0) - (subtotalGlobal + perrosGlobal);
-  lineas.push(`${esc('Diferencia / Excedente')};${esc(dif > 0 ? `+${dif}` : dif)}`);
+  lineas.push(`${esc('Diferencia / Derrama')};${esc(dif > 0 ? `+${dif}` : dif)}`);
   if (dif > 0 && sesion.cazadores.length > 0) {
     lineas.push(
-      `${esc('Excedente repartido por cazador')};${esc(
+      `${esc('Derrama por cazador')};${esc(
         (dif / sesion.cazadores.length).toFixed(2)
       )}`
     );
@@ -150,16 +155,17 @@ export function exportarSesionACSV(
       esc('Cazador'),
       esc('Perdices Cobradas'),
       esc('Importe Perdices (€)'),
-      esc('Excedente Perdices'),
-      esc('Importe Excedente (€)'),
+      esc('Derrama Perdices'),
+      esc('Importe Derrama (€)'),
       esc('Conejos'),
       esc('Importe Conejos (€)'),
-      esc('Desplumadas'),
-      esc('Importe Desplumado (€)'),
+      esc('Peladas'),
+      esc('Importe Peladas (€)'),
       esc('Vacío'),
       esc('Importe Vacío (€)'),
       esc('Cuota Secretarios (€)'),
       esc('Cuota Bote (€)'),
+      esc('Cuota Comida (€)'),
       esc('TOTAL A PAGAR (€)'),
     ].join(';')
   );
@@ -180,6 +186,7 @@ export function exportarSesionACSV(
         esc(fmtMoneda(l.importeEnvasadasVacio)),
         esc(fmtMoneda(l.cuotaSecretarios)),
         esc(fmtMoneda(l.cuotaBotePropinas)),
+        esc(fmtMoneda(l.cuotaComida)),
         esc(fmtMoneda(l.totalAPagar)),
       ].join(';')
     );

@@ -17,7 +17,7 @@ Offline-first PWA (Preact + Vite + Tailwind) that one operator uses on a phone i
 - `tasks/` and `docs/walkthrough.md` record the original build and are not kept up to date.
 
 ## Conventions
-- Identifiers, UI text, receipts and CSV are Spanish, using driven-hunt terms (Manos, Tapete, Secretarios, Bote, Desplumado, Vacío). Commit messages are English, conventional-commit style.
+- Identifiers, UI text, receipts and CSV are Spanish, using driven-hunt terms (Manos, Tapete, Derrama, Secretarios, Bote, Comida, Peladas, Vacío; "Peladas" replaced "Desplumado" and "Derrama" replaced "Excedente" in all user-facing text, while identifiers such as `desplumadas` and `excedente*` keep the old names because they are stored data). Commit messages are English, conventional-commit style.
 - Ask before adding an npm dependency or changing the data model. The spec targets a bundle under 60 KB, with 100 KB as the hard ceiling.
 - To check UI work, run the dev server and look at it at a phone viewport (the `chrome-devtools` MCP server in `.mcp.json` can do this).
 

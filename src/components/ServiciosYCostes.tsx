@@ -1,14 +1,18 @@
 import { Cazador, SesionCaza } from '../types';
 import { formatearEuros } from '../services/ticket';
+import { claseCampoTabla } from './tamanoTabla';
 
 interface ServiciosYCostesProps {
   sesion: SesionCaza;
   onActualizarCazadores: (cazadores: Cazador[]) => void;
+  /** Mismo tamaño que la tabla de Manos (Ajustes). */
+  tamanoTabla: number;
 }
 
 export function ServiciosYCostes({
   sesion,
   onActualizarCazadores,
+  tamanoTabla,
 }: ServiciosYCostesProps) {
   const { cazadores, ajustes } = sesion;
 
@@ -43,7 +47,7 @@ export function ServiciosYCostes({
         const val = parseInt((e.target as HTMLInputElement).value, 10);
         handleCambioCampo(cazador.id, nombre, isNaN(val) ? 0 : val);
       }}
-      class={`campo-num w-12 h-11 ${color}`}
+      class={`${claseCampoTabla(tamanoTabla)} ${color}`}
     />
   );
 
@@ -52,12 +56,12 @@ export function ServiciosYCostes({
       {/* RESUMEN GLOBAL DE DESPIECE */}
       <section class="tarjeta p-3 grid grid-cols-2 gap-2" aria-label="Resumen de despiece">
         <div>
-          <span class="etiqueta block">Desplumado</span>
+          <span class="etiqueta block">Peladas</span>
           <span class="block text-3xl font-extrabold text-amber-700 leading-tight">{totalDesplumadas}</span>
           <span class="block text-xs text-slate-600 whitespace-nowrap">a {formatearEuros(ajustes.precioDesplumado)}</span>
         </div>
         <div>
-          <span class="etiqueta block">Desplumado + vacío</span>
+          <span class="etiqueta block">Peladas + vacío</span>
           <span class="block text-3xl font-extrabold text-sky-700 leading-tight">{totalVacio}</span>
           <span class="block text-xs text-slate-600 whitespace-nowrap">a {formatearEuros(ajustes.precioVacio)}</span>
         </div>
@@ -70,11 +74,12 @@ export function ServiciosYCostes({
             Añade cazadores en la pestaña Manos para registrar despieces.
           </p>
         ) : (
+          <div class="overflow-x-auto">
           <table class="w-full border-separate border-spacing-0 tabular-nums">
             <thead>
               <tr>
                 <th scope="col" class="p-1 pb-2 text-left text-xs font-bold text-slate-600">Cazador</th>
-                <th scope="col" class="p-1 pb-2 text-center text-xs font-bold text-amber-700">Despl.</th>
+                <th scope="col" class="p-1 pb-2 text-center text-xs font-bold text-amber-700">Pel.</th>
                 <th scope="col" class="p-1 pb-2 text-center text-xs font-bold text-sky-700">+ Vacío</th>
                 <th scope="col" class="p-1 pb-2 text-right text-xs font-bold text-slate-900">Importe</th>
               </tr>
@@ -91,10 +96,10 @@ export function ServiciosYCostes({
                       {cazador.nombre}
                     </th>
                     <td class="p-0.5 py-1 border-t border-slate-200 text-center">
-                      {campo(cazador, 'desplumadas', 'desplumadas', 'text-amber-700')}
+                      {campo(cazador, 'desplumadas', 'peladas', 'text-amber-700')}
                     </td>
                     <td class="p-0.5 py-1 border-t border-slate-200 text-center">
-                      {campo(cazador, 'envasadasVacio', 'desplumadas y al vacío', 'text-sky-700')}
+                      {campo(cazador, 'envasadasVacio', 'peladas y al vacío', 'text-sky-700')}
                     </td>
                     <td class="p-1 border-t border-slate-200 text-right text-base font-bold text-slate-900 whitespace-nowrap">
                       {formatearEuros(subtotalDespiece)}
@@ -114,6 +119,7 @@ export function ServiciosYCostes({
               </tr>
             </tfoot>
           </table>
+          </div>
         )}
       </section>
     </div>

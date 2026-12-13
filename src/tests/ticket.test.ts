@@ -46,6 +46,7 @@ describe('Ticket por cazador', () => {
     conteoFisicoTapete: 48,
     numeroSecretarios: 2,
     botePropinasTotal: 60,
+    comidaTotal: 40,
     ajustes,
   };
 
@@ -70,12 +71,13 @@ describe('Ticket por cazador', () => {
     const texto = generarTicketTexto(liq, sesion.fecha, ajustes, sesion.numeroSecretarios);
     expect(texto).toContain('Cazador: Alberto');
     expect(texto).toContain('Perdices: 20 × 35,00 € = 700,00 €');
-    expect(texto).toContain('Excedente del tapete: +2 = 70,00 €');
+    expect(texto).toContain('Derrama del tapete: +2 = 70,00 €');
     expect(texto).toContain('Conejos: 2 × 15,00 € = 30,00 €');
-    expect(texto).toContain('Desplumado: 10 × 1,50 € = 15,00 €');
-    expect(texto).toContain('Desplumado + vacío: 5 × 2,50 € = 12,50 €');
+    expect(texto).toContain('Peladas: 10 × 1,50 € = 15,00 €');
+    expect(texto).toContain('Peladas + vacío: 5 × 2,50 € = 12,50 €');
     expect(texto).toContain('Secretarios (2, a partes iguales): 80,00 €');
     expect(texto).toContain('Bote de propinas: 30,00 €');
+    expect(texto).toContain('Comida: 20,00 €');
     expect(texto).toContain(`*TOTAL: ${formatearEuros(liq.totalAPagar)}*`);
     expect(texto).toContain('Perros: 4 piezas');
   });
@@ -84,7 +86,7 @@ describe('Ticket por cazador', () => {
     const liq = liquidar(sesion, 1);
     const texto = generarTicketTexto(liq, sesion.fecha, ajustes, sesion.numeroSecretarios);
     expect(texto).not.toContain('Conejos');
-    expect(texto).not.toContain('Desplumado');
+    expect(texto).not.toContain('Peladas');
     expect(texto.toLowerCase()).not.toContain('pagado');
   });
 });

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { AjustesTemporada } from '../types';
+import { TAMANO_TABLA_MAX } from '../services/storage';
 
 interface ModalAjustesProps {
   abierto: boolean;
@@ -9,6 +10,8 @@ interface ModalAjustesProps {
   catalogoCazadores: string[];
   onEliminarNombreCatalogo: (nombre: string) => void;
   onReiniciarJornada: () => void;
+  tamanoTabla: number;
+  onCambiarTamanoTabla: (tamano: number) => void;
 }
 
 export function ModalAjustes({
@@ -19,6 +22,8 @@ export function ModalAjustes({
   catalogoCazadores,
   onEliminarNombreCatalogo,
   onReiniciarJornada,
+  tamanoTabla,
+  onCambiarTamanoTabla,
 }: ModalAjustesProps) {
   if (!abierto) return null;
 
@@ -68,8 +73,53 @@ export function ModalAjustes({
 
         {/* Contenido scrolleable */}
         <div class="p-4 overflow-y-auto space-y-6 text-base divide-y divide-slate-200">
-          {/* SECCIÓN 1: TARIFAS DE TEMPORADA */}
+          {/* NUEVA JORNADA: lo primero al abrir Ajustes */}
           <div>
+            <h4 class="text-sm font-bold text-red-700 mb-1">
+              Nueva Jornada
+            </h4>
+            <p class="text-sm text-slate-600 mb-3">
+              Limpia la pizarra actual para iniciar un nuevo día de caza. Las tarifas y cazadores guardados se mantendrán.
+            </p>
+            <button
+              type="button"
+              onClick={handleConfirmarReinicio}
+              class="w-full h-12 px-4 bg-white border-[1.5px] border-red-300 text-red-700 font-semibold text-base rounded-xl transition active:bg-red-50"
+            >
+              Iniciar Nueva Jornada (Limpiar Datos)
+            </button>
+          </div>
+          {/* TAMAÑO DE LAS TABLAS DE MANOS Y DESPIECE (se aplica al momento) */}
+          <div class="pt-4">
+            <h4 class="text-sm font-bold text-slate-900 mb-1">Tamaño de las tablas</h4>
+            <p class="text-sm text-slate-600 mb-3">Manos y Despiece. No cambia Tapete, Declarado ni Derrama.</p>
+            <div class="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => onCambiarTamanoTabla(tamanoTabla - 1)}
+                disabled={tamanoTabla <= 0}
+                aria-label="Reducir tamaño de las tablas"
+                class="boton-secundario w-14 text-2xl disabled:opacity-40"
+              >
+                −
+              </button>
+              <span class="text-base font-bold text-slate-900 tabular-nums" aria-live="polite">
+                {tamanoTabla + 1} de {TAMANO_TABLA_MAX + 1}
+              </span>
+              <button
+                type="button"
+                onClick={() => onCambiarTamanoTabla(tamanoTabla + 1)}
+                disabled={tamanoTabla >= TAMANO_TABLA_MAX}
+                aria-label="Aumentar tamaño de las tablas"
+                class="boton-secundario w-14 text-2xl disabled:opacity-40"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          {/* SECCIÓN 1: TARIFAS DE TEMPORADA */}
+          <div class="pt-4">
             <h4 class="text-sm font-bold text-green-800 mb-3">
               Tarifas Vigentes de la Temporada
             </h4>
@@ -149,7 +199,7 @@ export function ModalAjustes({
 
               <div>
                 <label for="precio-desplumado" class="etiqueta block mb-1">
-                  Precio Solo Desplumado:
+                  Precio Solo Peladas:
                 </label>
                 <div class="relative">
                   <input
@@ -173,7 +223,7 @@ export function ModalAjustes({
 
               <div class="sm:col-span-2">
                 <label for="precio-vacio" class="etiqueta block mb-1">
-                  Precio Desplumado + Envasado al Vacío:
+                  Precio Peladas + Envasado al Vacío:
                 </label>
                 <div class="relative">
                   <input
@@ -233,22 +283,6 @@ export function ModalAjustes({
             )}
           </div>
 
-          {/* SECCIÓN 3: REINICIAR JORNADA */}
-          <div class="pt-4">
-            <h4 class="text-sm font-bold text-red-700 mb-1">
-              Nueva Jornada
-            </h4>
-            <p class="text-sm text-slate-600 mb-3">
-              Limpia la pizarra actual para iniciar un nuevo día de caza. Las tarifas y cazadores guardados se mantendrán.
-            </p>
-            <button
-              type="button"
-              onClick={handleConfirmarReinicio}
-              class="w-full h-12 px-4 bg-white border-[1.5px] border-red-300 text-red-700 font-semibold text-base rounded-xl transition active:bg-red-50"
-            >
-              Iniciar Nueva Jornada (Limpiar Datos)
-            </button>
-          </div>
         </div>
 
         {/* Pie del Modal */}

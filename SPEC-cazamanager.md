@@ -5,7 +5,7 @@ Construir una aplicación web progresiva (PWA) ultra-ligera y con funcionamiento
 
 ### Supuestos Confirmados
 1. La aplicación funciona 100% en cliente (local-first) utilizando `localStorage` para almacenamiento persistente y funcionamiento sin cobertura.
-2. Toda la terminología y textos de la interfaz, recibos y exportaciones están 100% en español tradicional de ojeos (*Manos, Puestos, Cazadores, Perros, Tapete, Secretarios, Bote de Propinas, Desplumado, Vacío*).
+2. Toda la terminología y textos de la interfaz, recibos y exportaciones están 100% en español tradicional de ojeos (*Manos, Puestos, Cazadores, Perros, Tapete, Secretarios, Bote de Propinas, Comida, Peladas, Vacío, Derrama*). En pantalla, tickets y CSV, "Peladas" sustituye a "Desplumado" y "Derrama" a "Excedente"; los identificadores internos conservan los nombres antiguos.
 3. Todos los importes monetarios se redondean a múltiplos de 0,50 € (`Math.round(val * 2) / 2`) para facilitar el cobro en efectivo en el campo.
 4. El método de pago asignado por defecto a cada cazador es **Efectivo** (`'efectivo'`).
 5. El conteo de secretarios (`numeroSecretarios`) es el número físico de secretarios asistentes en la jornada; su coste diario total se prorratea equitativamente entre los cazadores.
@@ -119,9 +119,9 @@ export function calcularCuotaSecretariosPorCazador(
      - Caso tapete > cazadores + perros (reparto equitativo del excedente entre cazadores).
      - Exclusión de perros en la facturación a los cazadores.
   4. `calcularCuotaSecretariosPorCazador`: Prorrateo exacto de la cuadrilla de secretarios redondeado a 0,50 €.
-  5. `calcularCuotaBotePorCazador`: Prorrateo equitativo del bote de propinas redondeado a 0,50 €.
+  5. `calcularCuotaBotePorCazador`: Prorrateo equitativo del bote de propinas redondeado a 0,50 €. `calcularCuotaComidaPorCazador` reparte la comida (`comidaTotal`) del mismo modo.
   6. `calcularCuentaCazador`: Desglose completo (perdices, excedente, conejos, secretarios, propinas, desplumado, vacío, método de pago por defecto efectivo).
-  7. `calcularCierreEmpresa`: Ingresos brutos, gasto de secretarios, bote y margen neto.
+  7. `calcularCierreEmpresa`: Ingresos brutos, gasto de secretarios, bote y margen neto. La comida es ingreso de la empresa (suma de las cuotas cobradas): entra en los ingresos y en el margen neto. El bote no entra en el margen.
   8. Casos límite: 0 cazadores, 0 manos, valores vacíos.
 
 ---
@@ -148,7 +148,7 @@ export function calcularCuotaSecretariosPorCazador(
 - [ ] La aplicación se instala y carga en modo offline en navegadores móviles.
 - [ ] La matriz de manos permite añadir cazadores, autocompletar nombres previos, añadir manos y ver la fila de subtotales y la fila de perros.
 - [ ] El tapete calcula en tiempo real el excedente y lo divide a partes iguales entre los cazadores.
-- [ ] Los secretarios y el bote de propinas se dividen a partes iguales y se redondean a 0,50 €.
+- [ ] Los secretarios, el bote de propinas y la comida se dividen a partes iguales y se redondean a 0,50 €.
 - [ ] Se puede consultar la cuenta de cada cazador y el cierre general de la empresa, y exportar un archivo CSV legible en Excel con un solo clic.
 
 ---

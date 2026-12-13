@@ -26,7 +26,7 @@ export function BannerConciliacion({
     diferencia > 0
       ? {
           caja: 'bg-amber-100 text-amber-900',
-          titulo: 'Excedente',
+          titulo: 'Derrama',
           valor: `+${diferencia}`,
           detalle:
             totalCazadores > 0

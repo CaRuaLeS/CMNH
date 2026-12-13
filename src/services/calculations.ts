@@ -120,6 +120,17 @@ export function calcularCuotaBotePorCazador(
 }
 
 /**
+ * Calcula la cuota individual de la comida, a partes iguales entre todos los cazadores
+ * y redondeada a 0,50 € (mismo reparto que el bote).
+ */
+export function calcularCuotaComidaPorCazador(
+  comidaTotal: number,
+  totalCazadores: number
+): number {
+  return calcularCuotaBotePorCazador(comidaTotal, totalCazadores);
+}
+
+/**
  * Calcula la cuenta / liquidación individual para un cazador.
  */
 export function calcularLiquidacionCazador(
@@ -169,6 +180,7 @@ export function calcularLiquidacionCazador(
     sesion.botePropinasTotal,
     totalCazadores
   );
+  const cuotaComida = calcularCuotaComidaPorCazador(sesion.comidaTotal || 0, totalCazadores);
 
   // Total final a pagar por el cazador
   const totalAPagar = redondearA050(
@@ -176,7 +188,8 @@ export function calcularLiquidacionCazador(
     importeConejos +
     importeTotalDespiece +
     cuotaSecretarios +
-    cuotaBotePropinas
+    cuotaBotePropinas +
+    cuotaComida
   );
 
   return {
@@ -197,6 +210,7 @@ export function calcularLiquidacionCazador(
     importeTotalDespiece,
     cuotaSecretarios,
     cuotaBotePropinas,
+    cuotaComida,
     perdicesPerrosExcluidas: conciliacion.totalPerdicesPerros,
     totalAPagar,
     pagado: cazador.pagado || false,
@@ -233,14 +247,17 @@ export function calcularCierreEmpresa(
   const ingresosSecretarios = redondearA050((sesion.numeroSecretarios || 0) * tarifaSecretario);
   const gastoTotalSecretarios = ingresosSecretarios;
 
+  // La comida es ingreso de la empresa: lo cobrado a los cazadores (suma de sus cuotas)
+  const totalComida = redondearA050(liquidaciones.reduce((acc, l) => acc + l.cuotaComida, 0));
+
   // Los ingresos brutos totales facturados
   const ingresosBrutosTotales = redondearA050(
-    ingresosBrutosCaza + ingresosTotalesServicios + ingresosSecretarios + totalBotePropinas
+    ingresosBrutosCaza + ingresosTotalesServicios + ingresosSecretarios + totalComida + totalBotePropinas
   );
 
-  // Margen neto del organizador (Caza + Despiece + Ingreso total Secretarios)
+  // Margen neto del organizador (Caza + Despiece + Secretarios + Comida); el bote no es de la empresa
   const margenNetoEmpresa = redondearA050(
-    ingresosBrutosCaza + ingresosTotalesServicios + ingresosSecretarios
+    ingresosBrutosCaza + ingresosTotalesServicios + ingresosSecretarios + totalComida
   );
 
   const cazadoresPagados = liquidaciones.filter((l) => l.pagado).length;
@@ -262,6 +279,7 @@ export function calcularCierreEmpresa(
     ingresosSecretarios,
     gastoTotalSecretarios: redondearA050(gastoTotalSecretarios),
     totalBotePropinas: redondearA050(totalBotePropinas),
+    totalComida,
     margenNetoEmpresa,
     totalCazadores: sesion.cazadores.length,
     cazadoresPagados,

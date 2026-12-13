@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { Cazador } from '../types';
 import { calcularSubtotalesManos } from '../services/calculations';
+import { claseCampoTabla } from './tamanoTabla';
 
 interface MatrizManosProps {
   cazadores: Cazador[];
@@ -11,6 +12,8 @@ interface MatrizManosProps {
   onActualizarPerdicesPerros: (perdices: number[]) => void;
   onActualizarNumeroManos: (num: number) => void;
   onGuardarNuevoNombre: (nombre: string) => void;
+  /** Paso de tamaño de las tablas elegido en Ajustes (0 = 44 px). */
+  tamanoTabla: number;
 }
 
 export function MatrizManos({
@@ -22,11 +25,11 @@ export function MatrizManos({
   onActualizarPerdicesPerros,
   onActualizarNumeroManos,
   onGuardarNuevoNombre,
+  tamanoTabla,
 }: MatrizManosProps) {
   const [nuevoNombre, setNuevoNombre] = useState('');
   const [mostrarSugerencias, setMostrarSugerencias] = useState(false);
   const [hojaAbierta, setHojaAbierta] = useState(false);
-  const [ultimoAnadido, setUltimoAnadido] = useState<string | null>(null);
   const refInputNombre = useRef<HTMLInputElement>(null);
 
   // Al abrir la hoja, el teclado sale directamente en el campo del nombre
@@ -34,9 +37,13 @@ export function MatrizManos({
     if (hojaAbierta) refInputNombre.current?.focus();
   }, [hojaAbierta]);
 
-  const abrirHoja = () => {
-    setUltimoAnadido(null);
-    setHojaAbierta(true);
+  const abrirHoja = () => setHojaAbierta(true);
+
+  // Tras añadir o quitar, se cierra la hoja y queda a la vista la tabla de manos
+  const cerrarHoja = () => {
+    setHojaAbierta(false);
+    setNuevoNombre('');
+    setMostrarSugerencias(false);
   };
 
   // Filtrar nombres para autocompletado
@@ -65,11 +72,7 @@ export function MatrizManos({
 
     onGuardarNuevoNombre(nombreFinal);
     onActualizarCazadores([...cazadores, nuevoCazador]);
-    setNuevoNombre('');
-    setMostrarSugerencias(false);
-    setUltimoAnadido(nombreFinal);
-    // Listo para apuntar el siguiente sin cerrar la hoja
-    refInputNombre.current?.focus();
+    cerrarHoja();
   };
 
   // Eliminar cazador
@@ -113,6 +116,7 @@ export function MatrizManos({
 
     // Ajustar array de perros
     onActualizarPerdicesPerros([...(perdicesPerrosPorMano || []), 0]);
+    cerrarHoja();
   };
 
   // Eliminar última mano si hay más de 1
@@ -129,6 +133,7 @@ export function MatrizManos({
       onActualizarCazadores(actualizados);
 
       onActualizarPerdicesPerros((perdicesPerrosPorMano || []).slice(0, nuevoTotal));
+      cerrarHoja();
     }
   };
 
@@ -150,7 +155,7 @@ export function MatrizManos({
 
   // Celdas compactas: 44 px de campo + 4 px de margen, para que quepan más manos en pantalla
   const claseCelda = 'p-0.5 py-1 border-t border-slate-200 text-center';
-  const claseCampo = 'campo-num w-11 h-11';
+  const claseCampo = claseCampoTabla(tamanoTabla);
   // Columna fija del nombre: se queda visible al desplazar las manos en horizontal
   const claseColumnaFija = 'sticky left-0 bg-white z-10 border-r border-slate-200 pr-1.5';
 
@@ -300,7 +305,7 @@ export function MatrizManos({
 
       {/* Hoja inferior: añadir cazador y gestionar manos */}
       {hojaAbierta && (
-        <div class="fixed inset-0 z-40 flex items-end bg-slate-900/40" onClick={() => setHojaAbierta(false)}>
+        <div class="fixed inset-0 z-40 flex items-end bg-slate-900/40" onClick={cerrarHoja}>
           <div
             role="dialog"
             aria-modal="true"
@@ -338,12 +343,6 @@ export function MatrizManos({
                 </button>
               </div>
 
-              {ultimoAnadido && (
-                <p class="mt-2 text-sm font-semibold text-green-800" role="status">
-                  ✓ Añadido: {ultimoAnadido}
-                </p>
-              )}
-
               {mostrarSugerencias && sugerencias.length > 0 && (
                 <ul class="mt-2 border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-48 overflow-y-auto">
                   {sugerencias.map((sug) => (
@@ -379,7 +378,7 @@ export function MatrizManos({
               </div>
             </div>
 
-            <button type="button" onClick={() => setHojaAbierta(false)} class="boton-secundario w-full">
+            <button type="button" onClick={cerrarHoja} class="boton-secundario w-full">
               Cerrar
             </button>
           </div>

@@ -10,6 +10,7 @@ import {
   calcularCierreEmpresa,
   calcularCuotaSecretariosPorCazador,
   calcularCuotaBotePorCazador,
+  calcularCuotaComidaPorCazador,
 } from '../services/calculations';
 import { exportarSesionACSV } from '../services/export';
 import { generarTicketTexto, compartirTicket, formatearEuros, formatearPiezas } from '../services/ticket';
@@ -20,6 +21,7 @@ interface LiquidacionViewProps {
   onActualizarNumeroSecretarios: (num: number) => void;
   onActualizarTarifaSecretario: (tarifa: number) => void;
   onActualizarBotePropinas: (bote: number) => void;
+  onActualizarComida: (comida: number) => void;
 }
 
 function Linea({ concepto, detalle, importe, clase = '' }: { concepto: string; detalle?: string; importe: string; clase?: string }) {
@@ -48,13 +50,15 @@ export function LiquidacionView({
   onActualizarNumeroSecretarios,
   onActualizarTarifaSecretario,
   onActualizarBotePropinas,
+  onActualizarComida,
 }: LiquidacionViewProps) {
   const [subVista, setSubVista] = useState<'cazadores' | 'empresa'>('cazadores');
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>({});
   const { cazadores, ajustes, numeroSecretarios, botePropinasTotal } = sesion;
+  const comidaTotal = sesion.comidaTotal || 0;
   // Plegado por defecto; abierto mientras aún no se haya apuntado nada
   const [fondosAbiertos, setFondosAbiertos] = useState(
-    () => numeroSecretarios === 0 && botePropinasTotal === 0
+    () => numeroSecretarios === 0 && botePropinasTotal === 0 && comidaTotal === 0
   );
   const tarifaSecretario =
     sesion.tarifaSecretarioPersonalizada ?? ajustes.tarifaSecretarioDia;
@@ -70,6 +74,8 @@ export function LiquidacionView({
     botePropinasTotal,
     totalCazadores
   );
+
+  const cuotaComida = calcularCuotaComidaPorCazador(comidaTotal, totalCazadores);
 
   // Calcular todas las liquidaciones individuales
   const liquidaciones: LiquidacionCazador[] = sesion.cazadores.map((c) =>
@@ -114,7 +120,7 @@ export function LiquidacionView({
       </section>
 
       {/* FONDOS COMPARTIDOS: SECRETARIOS Y PROPINAS (plegable) */}
-      <section class="tarjeta overflow-hidden" aria-label="Secretarios y bote">
+      <section class="tarjeta overflow-hidden" aria-label="Secretarios, bote y comida">
         <button
           type="button"
           onClick={() => setFondosAbiertos((v) => !v)}
@@ -123,15 +129,16 @@ export function LiquidacionView({
           class="w-full min-h-[3.5rem] px-4 py-2 flex items-center justify-between gap-3 text-left active:bg-slate-50"
         >
           <span class="min-w-0">
-            <span class="block text-base font-semibold text-slate-900">Secretarios y bote</span>
+            <span class="block text-base font-semibold text-slate-900">Secretarios, bote y comida</span>
             <span class="block text-sm text-slate-600">
-              {numeroSecretarios} × {formatearEuros(tarifaSecretario)} · bote {formatearEuros(botePropinasTotal)}
+              {numeroSecretarios} × {formatearEuros(tarifaSecretario)} · bote {formatearEuros(botePropinasTotal)} · comida{' '}
+              {formatearEuros(comidaTotal)}
             </span>
           </span>
           <span class="flex items-center gap-2 shrink-0">
             <span class="text-right">
               <span class="block text-base font-extrabold text-slate-900 tabular-nums">
-                {formatearEuros(cuotaSecretarios + cuotaBote)}
+                {formatearEuros(cuotaSecretarios + cuotaBote + cuotaComida)}
               </span>
               <span class="block text-xs text-slate-600">por cazador</span>
             </span>
@@ -141,7 +148,7 @@ export function LiquidacionView({
 
         {fondosAbiertos && (
         <div id="fondos-compartidos" class="px-3 pb-3 border-t border-slate-200 pt-3">
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <div>
             <label for="input-liq-secretarios" class="etiqueta block mb-1">
               Secretarios
@@ -200,10 +207,31 @@ export function LiquidacionView({
               class="campo-num w-full"
             />
           </div>
+          <div>
+            <label for="input-liq-comida" class="etiqueta block mb-1">
+              Comida (€)
+            </label>
+            <input
+              id="input-liq-comida"
+              type="number"
+              inputMode="decimal"
+              step="0.5"
+              min="0"
+              value={comidaTotal || ''}
+              placeholder="0"
+              onFocus={(e) => (e.target as HTMLInputElement).select()}
+              onInput={(e) => {
+                const val = parseFloat((e.target as HTMLInputElement).value);
+                onActualizarComida(isNaN(val) ? 0 : Math.max(0, val));
+              }}
+              class="campo-num w-full"
+            />
+          </div>
         </div>
         <p class="mt-2 text-sm text-slate-600">
           Por cazador: secretarios <strong class="text-slate-900">{formatearEuros(cuotaSecretarios)}</strong> · bote{' '}
-          <strong class="text-slate-900">{formatearEuros(cuotaBote)}</strong>
+          <strong class="text-slate-900">{formatearEuros(cuotaBote)}</strong> · comida{' '}
+          <strong class="text-slate-900">{formatearEuros(cuotaComida)}</strong>
         </p>
         </div>
         )}
@@ -259,7 +287,7 @@ export function LiquidacionView({
                       />
                       {liq.excedentePerdices > 0 && (
                         <Linea
-                          concepto="Excedente del tapete"
+                          concepto="Derrama del tapete"
                           detalle={`+${formatearPiezas(liq.excedentePerdices)} piezas`}
                           importe={formatearEuros(liq.importeExcedentePerdices)}
                           clase="text-amber-800"
@@ -269,14 +297,17 @@ export function LiquidacionView({
                         <Linea concepto="Conejos" detalle={`${liq.conejos} × ${formatearEuros(ajustes.precioConejo)}`} importe={formatearEuros(liq.importeConejos)} />
                       )}
                       {liq.desplumadas > 0 && (
-                        <Linea concepto="Desplumado" detalle={`${liq.desplumadas} × ${formatearEuros(ajustes.precioDesplumado)}`} importe={formatearEuros(liq.importeDesplumadas)} />
+                        <Linea concepto="Peladas" detalle={`${liq.desplumadas} × ${formatearEuros(ajustes.precioDesplumado)}`} importe={formatearEuros(liq.importeDesplumadas)} />
                       )}
                       {liq.envasadasVacio > 0 && (
-                        <Linea concepto="Desplumado + vacío" detalle={`${liq.envasadasVacio} × ${formatearEuros(ajustes.precioVacio)}`} importe={formatearEuros(liq.importeEnvasadasVacio)} />
+                        <Linea concepto="Peladas + vacío" detalle={`${liq.envasadasVacio} × ${formatearEuros(ajustes.precioVacio)}`} importe={formatearEuros(liq.importeEnvasadasVacio)} />
                       )}
                       <Linea concepto="Secretarios" detalle={`${numeroSecretarios} a partes iguales`} importe={formatearEuros(liq.cuotaSecretarios)} />
                       {liq.cuotaBotePropinas > 0 && (
                         <Linea concepto="Bote de propinas" importe={formatearEuros(liq.cuotaBotePropinas)} />
+                      )}
+                      {liq.cuotaComida > 0 && (
+                        <Linea concepto="Comida" detalle="a partes iguales" importe={formatearEuros(liq.cuotaComida)} />
                       )}
                       <div class="flex items-baseline justify-between pt-3 border-t-2 border-slate-900 mt-1">
                         <span class="text-lg font-extrabold text-slate-900">Total</span>
@@ -322,7 +353,7 @@ export function LiquidacionView({
           />
           <Linea
             concepto="Servicios de despiece"
-            detalle={`${cierre.totalDesplumadas} desplumadas · ${cierre.totalEnvasadasVacio} al vacío`}
+            detalle={`${cierre.totalDesplumadas} peladas · ${cierre.totalEnvasadasVacio} al vacío`}
             importe={`+${formatearEuros(cierre.ingresosTotalesServicios)}`}
           />
           <Linea
@@ -331,8 +362,15 @@ export function LiquidacionView({
             importe={`+${formatearEuros(cierre.ingresosSecretarios)}`}
           />
           <Linea
+            concepto="Comida"
+            detalle={`${formatearEuros(cuotaComida)} × ${totalCazadores} cazadores`}
+            importe={`+${formatearEuros(cierre.totalComida)}`}
+          />
+          <Linea
             concepto="Total ingresos facturados"
-            importe={formatearEuros(cierre.ingresosBrutosCaza + cierre.ingresosTotalesServicios + cierre.ingresosSecretarios)}
+            importe={formatearEuros(
+              cierre.ingresosBrutosCaza + cierre.ingresosTotalesServicios + cierre.ingresosSecretarios + cierre.totalComida
+            )}
             clase="font-bold"
           />
           <Linea concepto="Bote de propinas repartido" detalle="Recaudado y distribuido" importe={formatearEuros(cierre.totalBotePropinas)} />
