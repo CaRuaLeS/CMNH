@@ -352,9 +352,14 @@ export function LiquidacionView({
             importe={`+${formatearEuros(cierre.ingresosConejos)}`}
           />
           <Linea
-            concepto="Servicios de despiece"
-            detalle={`${cierre.totalDesplumadas} peladas · ${cierre.totalEnvasadasVacio} al vacío`}
-            importe={`+${formatearEuros(cierre.ingresosTotalesServicios)}`}
+            concepto="Peladas"
+            detalle={`${cierre.totalDesplumadas} a ${formatearEuros(ajustes.precioDesplumado)}`}
+            importe={`+${formatearEuros(cierre.ingresosDesplumado)}`}
+          />
+          <Linea
+            concepto="Peladas + vacío"
+            detalle={`${cierre.totalEnvasadasVacio} a ${formatearEuros(ajustes.precioVacio)}`}
+            importe={`+${formatearEuros(cierre.ingresosVacio)}`}
           />
           <Linea
             concepto="Secretarios"
