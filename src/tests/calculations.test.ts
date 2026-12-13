@@ -7,7 +7,8 @@ import {
   calcularCuotaBotePorCazador,
   calcularCuotaComidaPorCazador,
   calcularLiquidacionCazador,
-  calcularCierreEmpresa
+  calcularCierreEmpresa,
+  calcularPendienteDespiece
 } from '../services/calculations';
 import { SesionCaza, Cazador, AjustesTemporada } from '../types';
 
@@ -22,6 +23,32 @@ describe('Motor de Cálculos CazaManager', () => {
       expect(redondearA050(10.75)).toBe(11.00);
       expect(redondearA050(10.95)).toBe(11.00);
       expect(redondearA050(0)).toBe(0);
+    });
+  });
+
+  describe('calcularPendienteDespiece', () => {
+    const cz = (id: string, desplumadas: number, envasadasVacio: number): Cazador => ({
+      id, nombre: id, perdicesPorMano: [], conejos: 0, desplumadas, envasadasVacio,
+      pagado: false, metodoPago: 'efectivo',
+    });
+
+    it('resta del tapete lo ya asignado (56 - 5 - 10 - 10 = 31)', () => {
+      expect(calcularPendienteDespiece(56, [cz('a', 0, 5), cz('b', 0, 10), cz('c', 0, 10), cz('d', 0, 0)])).toBe(31);
+    });
+
+    it('queda a 0 al dar el resto y deja 6 sin tocar al quitar 6', () => {
+      expect(calcularPendienteDespiece(56, [cz('a', 0, 5), cz('b', 0, 10), cz('c', 0, 10), cz('d', 0, 31)])).toBe(0);
+      expect(calcularPendienteDespiece(56, [cz('a', 0, 5), cz('b', 0, 10), cz('c', 0, 10), cz('d', 0, 25)])).toBe(6);
+    });
+
+    it('suma peladas y peladas + vacío, y es negativo si se asigna de más', () => {
+      expect(calcularPendienteDespiece(20, [cz('a', 8, 4), cz('b', 3, 0)])).toBe(5);
+      expect(calcularPendienteDespiece(10, [cz('a', 8, 4)])).toBe(-2);
+    });
+
+    it('con tapete 0 o sin cazadores', () => {
+      expect(calcularPendienteDespiece(0, [cz('a', 2, 0)])).toBe(-2);
+      expect(calcularPendienteDespiece(15, [])).toBe(15);
     });
   });
 

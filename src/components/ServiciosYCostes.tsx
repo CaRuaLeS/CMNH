@@ -1,5 +1,6 @@
 import { Cazador, SesionCaza } from '../types';
 import { formatearEuros } from '../services/ticket';
+import { calcularPendienteDespiece } from '../services/calculations';
 import { claseCampoTabla } from './tamanoTabla';
 
 interface ServiciosYCostesProps {
@@ -7,18 +8,52 @@ interface ServiciosYCostesProps {
   onActualizarCazadores: (cazadores: Cazador[]) => void;
   /** Mismo tamaño que la tabla de Manos (Ajustes). */
   tamanoTabla: number;
+  /** Perdices del tapete (conteo físico, o lo contabilizado si no hay conteo). */
+  totalTapete: number;
 }
 
 export function ServiciosYCostes({
   sesion,
   onActualizarCazadores,
   tamanoTabla,
+  totalTapete,
 }: ServiciosYCostesProps) {
   const { cazadores, ajustes } = sesion;
 
   // Totales de despiece
   const totalDesplumadas = cazadores.reduce((acc, c) => acc + (c.desplumadas || 0), 0);
   const totalVacio = cazadores.reduce((acc, c) => acc + (c.envasadasVacio || 0), 0);
+  const pendiente = calcularPendienteDespiece(totalTapete, cazadores);
+
+  let contador;
+  if (totalTapete <= 0) {
+    contador = (
+      <p class="text-sm font-semibold text-slate-600">
+        Pon el conteo del tapete en Manos para ver cuántas quedan.
+      </p>
+    );
+  } else if (pendiente > 0) {
+    contador = (
+      <p class="text-base font-semibold text-slate-900">
+        Quedan <span class="text-2xl font-extrabold">{pendiente}</span> sin tocar
+        <span class="block text-xs text-slate-600">de {totalTapete} en el tapete</span>
+      </p>
+    );
+  } else if (pendiente === 0) {
+    contador = (
+      <p class="text-base font-bold text-green-800">
+        Todo repartido
+        <span class="block text-xs font-semibold text-slate-600">{totalTapete} de {totalTapete} en el tapete</span>
+      </p>
+    );
+  } else {
+    contador = (
+      <p class="text-base font-semibold text-red-700">
+        <span class="text-2xl font-extrabold">{-pendiente}</span> de más sobre el tapete
+        <span class="block text-xs text-slate-600">hay {totalTapete} en el tapete</span>
+      </p>
+    );
+  }
 
   const handleCambioCampo = (
     cazadorId: string,
@@ -64,6 +99,9 @@ export function ServiciosYCostes({
           <span class="etiqueta block">Peladas + vacío</span>
           <span class="block text-3xl font-extrabold text-sky-700 leading-tight">{totalVacio}</span>
           <span class="block text-xs text-slate-600 whitespace-nowrap">a {formatearEuros(ajustes.precioVacio)}</span>
+        </div>
+        <div class="col-span-2 mt-1 pt-3 border-t border-slate-200" role="status" aria-live="polite">
+          {contador}
         </div>
       </section>
 

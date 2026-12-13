@@ -20,6 +20,19 @@ export function redondearA050(importe: number): number {
 }
 
 /**
+ * Perdices del tapete que aún no tienen despiece asignado (Peladas o
+ * Peladas + vacío). Negativo si se ha asignado más de lo que hay en el tapete.
+ * Solo cuenta piezas: las que quedan sin tocar no se cobran.
+ */
+export function calcularPendienteDespiece(totalBase: number, cazadores: Cazador[]): number {
+  const asignadas = cazadores.reduce(
+    (acc, c) => acc + (c.desplumadas || 0) + (c.envasadasVacio || 0),
+    0
+  );
+  return Math.max(0, totalBase || 0) - asignadas;
+}
+
+/**
  * Calcula los subtotales de perdices por mano para cazadores y para perros.
  */
 export function calcularSubtotalesManos(

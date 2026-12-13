@@ -175,6 +175,11 @@ export function App() {
               sesion={sesion}
               onActualizarCazadores={handleActualizarCazadores}
               tamanoTabla={tamanoTabla}
+              totalTapete={
+                sesion.conteoFisicoTapete > 0
+                  ? sesion.conteoFisicoTapete
+                  : conciliacion.totalContabilizado
+              }
             />
           </div>
         )}
