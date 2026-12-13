@@ -9,7 +9,8 @@ import {
   guardarAjustes,
   reiniciarJornada,
 } from './services/storage';
-import { calcularConciliacionTapete } from './services/calculations';
+import { calcularConciliacionTapete, calcularLiquidacionCazador } from './services/calculations';
+import { formatearEuros } from './services/ticket';
 import { Cabecera, Pestana } from './components/Cabecera';
 import { MatrizManos } from './components/MatrizManos';
 import { BannerConciliacion } from './components/BannerConciliacion';
@@ -45,6 +46,26 @@ export function App() {
     sesion.conteoFisicoTapete,
     sesion.numeroManos,
   ]);
+
+  // Dato clave de cada pestaña para la cabecera
+  const resumenCabecera = useMemo(() => {
+    if (pestanaActiva === 'matriz') {
+      return `${sesion.numeroManos} ${sesion.numeroManos === 1 ? 'mano' : 'manos'}`;
+    }
+    if (pestanaActiva === 'servicios') {
+      const { precioDesplumado, precioVacio } = sesion.ajustes;
+      const importe = sesion.cazadores.reduce(
+        (acc, c) => acc + (c.desplumadas || 0) * precioDesplumado + (c.envasadasVacio || 0) * precioVacio,
+        0
+      );
+      return formatearEuros(importe);
+    }
+    const total = sesion.cazadores.reduce(
+      (acc, c) => acc + calcularLiquidacionCazador(c, sesion, conciliacion).totalAPagar,
+      0
+    );
+    return formatearEuros(total);
+  }, [pestanaActiva, sesion, conciliacion]);
 
   // Actualizadores de estado de la jornada
   const handleActualizarCazadores = (cazadores: Cazador[]) => {
@@ -108,7 +129,7 @@ export function App() {
         pestanaActiva={pestanaActiva}
         fecha={sesion.fecha}
         totalCazadores={sesion.cazadores.length}
-        numeroManos={sesion.numeroManos}
+        resumen={resumenCabecera}
       />
 
       {/* Contenido Principal según Pestaña Activa */}

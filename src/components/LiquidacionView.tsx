@@ -12,7 +12,7 @@ import {
   calcularCuotaBotePorCazador,
 } from '../services/calculations';
 import { exportarSesionACSV } from '../services/export';
-import { generarTicketTexto, compartirTicket, formatearEuros } from '../services/ticket';
+import { generarTicketTexto, compartirTicket, formatearEuros, formatearPiezas } from '../services/ticket';
 
 interface LiquidacionViewProps {
   sesion: SesionCaza;
@@ -20,6 +20,26 @@ interface LiquidacionViewProps {
   onActualizarNumeroSecretarios: (num: number) => void;
   onActualizarTarifaSecretario: (tarifa: number) => void;
   onActualizarBotePropinas: (bote: number) => void;
+}
+
+function Linea({ concepto, detalle, importe, clase = '' }: { concepto: string; detalle?: string; importe: string; clase?: string }) {
+  return (
+    <div class={`flex items-baseline justify-between gap-3 py-2 border-b border-slate-200 ${clase}`}>
+      <span class="text-base text-slate-900">
+        {concepto}
+        {detalle && <span class="block text-sm text-slate-600">{detalle}</span>}
+      </span>
+      <span class="text-base font-bold text-slate-900 whitespace-nowrap">{importe}</span>
+    </div>
+  );
+}
+
+function Chevron({ abierto }: { abierto: boolean }) {
+  return (
+    <svg class={`w-5 h-5 text-slate-500 transition-transform ${abierto ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+    </svg>
+  );
 }
 
 export function LiquidacionView({
@@ -31,8 +51,11 @@ export function LiquidacionView({
 }: LiquidacionViewProps) {
   const [subVista, setSubVista] = useState<'cazadores' | 'empresa'>('cazadores');
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>({});
-
   const { cazadores, ajustes, numeroSecretarios, botePropinasTotal } = sesion;
+  // Plegado por defecto; abierto mientras aún no se haya apuntado nada
+  const [fondosAbiertos, setFondosAbiertos] = useState(
+    () => numeroSecretarios === 0 && botePropinasTotal === 0
+  );
   const tarifaSecretario =
     sesion.tarifaSecretarioPersonalizada ?? ajustes.tarifaSecretarioDia;
   const totalCazadores = cazadores.length;
@@ -76,16 +99,6 @@ export function LiquidacionView({
       activo ? 'bg-white text-slate-900 shadow' : 'text-slate-600'
     }`;
 
-  const Linea = ({ concepto, detalle, importe, clase = '' }: { concepto: string; detalle?: string; importe: string; clase?: string }) => (
-    <div class={`flex items-baseline justify-between gap-3 py-2 border-b border-slate-200 ${clase}`}>
-      <span class="text-base text-slate-900">
-        {concepto}
-        {detalle && <span class="block text-sm text-slate-600">{detalle}</span>}
-      </span>
-      <span class="text-base font-bold text-slate-900 whitespace-nowrap">{importe}</span>
-    </div>
-  );
-
   return (
     <div class="space-y-3 mb-6">
       {/* RESUMEN DE LA JORNADA */}
@@ -100,8 +113,34 @@ export function LiquidacionView({
         </div>
       </section>
 
-      {/* FONDOS COMPARTIDOS: SECRETARIOS Y PROPINAS */}
-      <section class="tarjeta p-3" aria-label="Secretarios y bote">
+      {/* FONDOS COMPARTIDOS: SECRETARIOS Y PROPINAS (plegable) */}
+      <section class="tarjeta overflow-hidden" aria-label="Secretarios y bote">
+        <button
+          type="button"
+          onClick={() => setFondosAbiertos((v) => !v)}
+          aria-expanded={fondosAbiertos}
+          aria-controls="fondos-compartidos"
+          class="w-full min-h-[3.5rem] px-4 py-2 flex items-center justify-between gap-3 text-left active:bg-slate-50"
+        >
+          <span class="min-w-0">
+            <span class="block text-base font-semibold text-slate-900">Secretarios y bote</span>
+            <span class="block text-sm text-slate-600">
+              {numeroSecretarios} × {formatearEuros(tarifaSecretario)} · bote {formatearEuros(botePropinasTotal)}
+            </span>
+          </span>
+          <span class="flex items-center gap-2 shrink-0">
+            <span class="text-right">
+              <span class="block text-base font-extrabold text-slate-900 tabular-nums">
+                {formatearEuros(cuotaSecretarios + cuotaBote)}
+              </span>
+              <span class="block text-xs text-slate-600">por cazador</span>
+            </span>
+            <Chevron abierto={fondosAbiertos} />
+          </span>
+        </button>
+
+        {fondosAbiertos && (
+        <div id="fondos-compartidos" class="px-3 pb-3 border-t border-slate-200 pt-3">
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label for="input-liq-secretarios" class="etiqueta block mb-1">
@@ -166,6 +205,8 @@ export function LiquidacionView({
           Por cazador: secretarios <strong class="text-slate-900">{formatearEuros(cuotaSecretarios)}</strong> · bote{' '}
           <strong class="text-slate-900">{formatearEuros(cuotaBote)}</strong>
         </p>
+        </div>
+        )}
       </section>
 
       {/* Selector de sub-vista */}
@@ -199,15 +240,13 @@ export function LiquidacionView({
                     <span class="min-w-0">
                       <span class="block text-base font-semibold text-slate-900 truncate">{liq.nombre}</span>
                       <span class="block text-sm text-slate-600">
-                        {liq.totalPerdicesFacturadas.toFixed(2).replace('.00', '').replace('.', ',')} perdices
+                        {formatearPiezas(liq.totalPerdicesFacturadas)} perdices
                         {liq.conejos > 0 && ` · ${liq.conejos} ${liq.conejos === 1 ? 'conejo' : 'conejos'}`}
                       </span>
                     </span>
                     <span class="flex items-center gap-2 shrink-0">
                       <span class="text-lg font-extrabold text-slate-900 tabular-nums">{formatearEuros(liq.totalAPagar)}</span>
-                      <svg class={`w-5 h-5 text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                      </svg>
+                      <Chevron abierto={isOpen} />
                     </span>
                   </button>
 
@@ -221,7 +260,7 @@ export function LiquidacionView({
                       {liq.excedentePerdices > 0 && (
                         <Linea
                           concepto="Excedente del tapete"
-                          detalle={`+${liq.excedentePerdices.toFixed(2).replace('.00', '')} piezas`}
+                          detalle={`+${formatearPiezas(liq.excedentePerdices)} piezas`}
                           importe={formatearEuros(liq.importeExcedentePerdices)}
                           clase="text-amber-800"
                         />
@@ -304,17 +343,15 @@ export function LiquidacionView({
         </section>
       )}
 
-      {/* Botón flotante: exportar CSV */}
-      <button
-        type="button"
-        onClick={handleExportar}
-        class="fixed z-20 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] h-14 px-6 rounded-2xl bg-green-700 text-white text-lg font-bold shadow-lg shadow-green-900/30 flex items-center gap-2 active:scale-95 transition"
-      >
-        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 4v12M6 10l6 6 6-6M4 20h16" />
-        </svg>
-        Exportar CSV
-      </button>
+      {/* Botón flotante: exportar CSV (solo si hay algo que exportar) */}
+      {totalCazadores > 0 && (
+        <button type="button" onClick={handleExportar} class="boton-flotante">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 4v12M6 10l6 6 6-6M4 20h16" />
+          </svg>
+          Exportar CSV
+        </button>
+      )}
     </div>
   );
 }

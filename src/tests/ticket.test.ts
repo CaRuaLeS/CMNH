@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generarTicketTexto, formatearEuros } from '../services/ticket';
+import { generarTicketTexto, formatearEuros, formatearPiezas } from '../services/ticket';
 import { calcularConciliacionTapete, calcularLiquidacionCazador } from '../services/calculations';
 import { SesionCaza, Cazador, AjustesTemporada } from '../types';
 
@@ -54,6 +54,15 @@ describe('Ticket por cazador', () => {
     expect(formatearEuros(0)).toBe('0,00 €');
     expect(formatearEuros(2854)).toBe('2.854,00 €');
     expect(formatearEuros(1234567.5)).toBe('1.234.567,50 €');
+  });
+
+  it('formatea piezas fraccionarias con coma decimal y sin ceros sobrantes', () => {
+    expect(formatearPiezas(1.25)).toBe('1,25');
+    expect(formatearPiezas(1.5)).toBe('1,5');
+    expect(formatearPiezas(2)).toBe('2');
+    expect(formatearPiezas(0)).toBe('0');
+    expect(formatearPiezas(10)).toBe('10');
+    expect(formatearPiezas(7.333333)).toBe('7,33');
   });
 
   it('incluye el desglose completo y el total', () => {

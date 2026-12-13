@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import { Cazador } from '../types';
 import { calcularSubtotalesManos } from '../services/calculations';
 
@@ -26,6 +26,18 @@ export function MatrizManos({
   const [nuevoNombre, setNuevoNombre] = useState('');
   const [mostrarSugerencias, setMostrarSugerencias] = useState(false);
   const [hojaAbierta, setHojaAbierta] = useState(false);
+  const [ultimoAnadido, setUltimoAnadido] = useState<string | null>(null);
+  const refInputNombre = useRef<HTMLInputElement>(null);
+
+  // Al abrir la hoja, el teclado sale directamente en el campo del nombre
+  useEffect(() => {
+    if (hojaAbierta) refInputNombre.current?.focus();
+  }, [hojaAbierta]);
+
+  const abrirHoja = () => {
+    setUltimoAnadido(null);
+    setHojaAbierta(true);
+  };
 
   // Filtrar nombres para autocompletado
   const sugerencias = catalogoCazadores.filter(
@@ -55,11 +67,14 @@ export function MatrizManos({
     onActualizarCazadores([...cazadores, nuevoCazador]);
     setNuevoNombre('');
     setMostrarSugerencias(false);
+    setUltimoAnadido(nombreFinal);
+    // Listo para apuntar el siguiente sin cerrar la hoja
+    refInputNombre.current?.focus();
   };
 
   // Eliminar cazador
-  const handleEliminarCazador = (id: string) => {
-    if (confirm('¿Eliminar este cazador de la jornada?')) {
+  const handleEliminarCazador = (id: string, nombre: string) => {
+    if (confirm(`¿Eliminar a ${nombre} de la jornada? Se perderán sus capturas.`)) {
       onActualizarCazadores(cazadores.filter((c) => c.id !== id));
     }
   };
@@ -133,11 +148,15 @@ export function MatrizManos({
 
   const totalConejos = cazadores.reduce((acc, c) => acc + (c.conejos || 0), 0);
 
-  const claseCabecera = 'p-1 pb-2 text-center text-xs font-bold text-slate-600';
+  // Celdas compactas: 44 px de campo + 4 px de margen, para que quepan más manos en pantalla
+  const claseCelda = 'p-0.5 py-1 border-t border-slate-200 text-center';
+  const claseCampo = 'campo-num w-11 h-11';
+  // Columna fija del nombre: se queda visible al desplazar las manos en horizontal
+  const claseColumnaFija = 'sticky left-0 bg-white z-10 border-r border-slate-200 pr-1.5';
 
   return (
     <>
-      <section class="tarjeta p-2 mb-4" aria-label="Capturas por mano">
+      <section class="tarjeta p-1.5 mb-4" aria-label="Capturas por mano">
         {cazadores.length === 0 ? (
           <p class="p-6 text-center text-base text-slate-600">
             Aún no hay cazadores. Pulsa <strong class="text-slate-900">Añadir</strong> para apuntar el primero.
@@ -147,22 +166,16 @@ export function MatrizManos({
             <table class="w-full border-separate border-spacing-0 tabular-nums">
               <thead>
                 <tr>
-                  <th scope="col" class="p-1 pb-2 text-left text-xs font-bold text-slate-600 sticky left-0 bg-white z-10">
-                    Cazador
+                  <th scope="col" class={`p-1 pb-2 text-left text-xs font-bold text-slate-600 ${claseColumnaFija}`}>
+                    Cazador · total
                   </th>
                   {Array.from({ length: numeroManos }).map((_, idx) => (
-                    <th key={idx} scope="col" class={claseCabecera}>
+                    <th key={idx} scope="col" class="p-0.5 pb-2 text-center text-xs font-bold text-slate-600">
                       M{idx + 1}
                     </th>
                   ))}
-                  <th scope="col" class="p-1 pb-2 text-center text-xs font-bold text-amber-700">
+                  <th scope="col" class="p-0.5 pb-2 text-center text-xs font-bold text-amber-700">
                     Con.
-                  </th>
-                  <th scope="col" class="p-1 pb-2 text-center text-xs font-extrabold text-slate-900">
-                    Total
-                  </th>
-                  <th scope="col" class="p-1 pb-2">
-                    <span class="sr-only">Eliminar</span>
                   </th>
                 </tr>
               </thead>
@@ -175,15 +188,22 @@ export function MatrizManos({
                   );
                   return (
                     <tr key={cazador.id}>
-                      <th
-                        scope="row"
-                        class="p-1 border-t border-slate-200 text-left text-base font-semibold text-slate-900 sticky left-0 bg-white z-10 max-w-[7.5rem] truncate"
-                      >
-                        {cazador.nombre}
+                      <th scope="row" class={`p-0 border-t border-slate-200 text-left ${claseColumnaFija}`}>
+                        <button
+                          type="button"
+                          onClick={() => handleEliminarCazador(cazador.id, cazador.nombre)}
+                          aria-label={`${cazador.nombre}, total ${totalCazador}. Pulsa para eliminar`}
+                          class="w-[5.75rem] min-h-[3rem] px-1 py-1 flex flex-col items-start justify-center text-left rounded-lg active:bg-red-50"
+                        >
+                          <span class="block w-full text-sm font-semibold text-slate-900 leading-tight truncate">
+                            {cazador.nombre}
+                          </span>
+                          <span class="block text-lg font-extrabold text-slate-900 leading-tight">{totalCazador}</span>
+                        </button>
                       </th>
 
                       {Array.from({ length: numeroManos }).map((_, mIdx) => (
-                        <td key={mIdx} class="p-1 border-t border-slate-200 text-center">
+                        <td key={mIdx} class={claseCelda}>
                           <input
                             type="number"
                             inputMode="numeric"
@@ -195,12 +215,12 @@ export function MatrizManos({
                               const val = parseInt((e.target as HTMLInputElement).value, 10);
                               handleCambioPerdiz(cazador.id, mIdx, isNaN(val) ? 0 : val);
                             }}
-                            class="campo-num"
+                            class={claseCampo}
                           />
                         </td>
                       ))}
 
-                      <td class="p-1 border-t border-slate-200 text-center">
+                      <td class={claseCelda}>
                         <input
                           type="number"
                           inputMode="numeric"
@@ -213,23 +233,8 @@ export function MatrizManos({
                             const val = parseInt((e.target as HTMLInputElement).value, 10);
                             handleCambioConejos(cazador.id, isNaN(val) ? 0 : val);
                           }}
-                          class="campo-num text-amber-700"
+                          class={`${claseCampo} text-amber-700`}
                         />
-                      </td>
-
-                      <td class="p-1 border-t border-slate-200 text-center text-xl font-extrabold text-slate-900">
-                        {totalCazador}
-                      </td>
-
-                      <td class="p-1 border-t border-slate-200 text-center">
-                        <button
-                          type="button"
-                          onClick={() => handleEliminarCazador(cazador.id)}
-                          class="w-11 h-11 rounded-xl text-slate-500 hover:text-red-700 hover:bg-red-50 text-lg"
-                          aria-label={`Eliminar cazador ${cazador.nombre}`}
-                        >
-                          ✕
-                        </button>
                       </td>
                     </tr>
                   );
@@ -237,12 +242,13 @@ export function MatrizManos({
 
                 {/* FILA DE PERROS (NO FACTURABLE) */}
                 <tr>
-                  <th scope="row" class="p-1 border-t border-slate-200 text-left sticky left-0 bg-white z-10">
-                    <span class="block text-sm font-bold text-sky-700">Perros</span>
+                  <th scope="row" class={`p-1 border-t border-slate-200 text-left ${claseColumnaFija}`}>
+                    <span class="block text-sm font-bold text-sky-700 leading-tight">Perros</span>
+                    <span class="block text-lg font-extrabold text-sky-700 leading-tight">{totalPerdicesPerros}</span>
                     <span class="block text-[11px] font-medium text-slate-600">no se cobra</span>
                   </th>
                   {Array.from({ length: numeroManos }).map((_, mIdx) => (
-                    <td key={mIdx} class="p-1 border-t border-slate-200 text-center">
+                    <td key={mIdx} class={claseCelda}>
                       <input
                         type="number"
                         inputMode="numeric"
@@ -254,36 +260,29 @@ export function MatrizManos({
                           const val = parseInt((e.target as HTMLInputElement).value, 10);
                           handleCambioPerro(mIdx, isNaN(val) ? 0 : val);
                         }}
-                        class="campo-num text-sky-700 border-sky-300"
+                        class={`${claseCampo} text-sky-700 border-sky-300`}
                       />
                     </td>
                   ))}
-                  <td class="p-1 border-t border-slate-200 text-center text-slate-400">–</td>
-                  <td class="p-1 border-t border-slate-200 text-center text-lg font-extrabold text-sky-700">
-                    {totalPerdicesPerros}
-                  </td>
-                  <td class="p-1 border-t border-slate-200"></td>
+                  <td class={`${claseCelda} text-slate-400`}>–</td>
                 </tr>
               </tbody>
 
               {/* SUBTOTAL DE CAZADORES POR MANO */}
               <tfoot>
                 <tr>
-                  <th scope="row" class="p-1 pt-3 border-t-2 border-slate-900 text-left text-sm font-extrabold text-slate-900 sticky left-0 bg-white z-10">
-                    Subtotal
+                  <th scope="row" class={`p-1 pt-2 border-t-2 border-t-slate-900 text-left ${claseColumnaFija}`}>
+                    <span class="block text-xs font-bold text-slate-600 leading-tight">Cazadores</span>
+                    <span class="block text-xl font-extrabold text-green-800 leading-tight">{totalPerdicesCazadores}</span>
                   </th>
                   {subtotalesCazadoresPorMano.map((sub, idx) => (
-                    <td key={idx} class="p-1 pt-3 border-t-2 border-slate-900 text-center text-lg font-extrabold text-slate-900">
+                    <td key={idx} class="p-0.5 pt-2 border-t-2 border-slate-900 text-center text-lg font-extrabold text-slate-900">
                       {sub}
                     </td>
                   ))}
-                  <td class="p-1 pt-3 border-t-2 border-slate-900 text-center text-lg font-extrabold text-amber-700">
+                  <td class="p-0.5 pt-2 border-t-2 border-slate-900 text-center text-lg font-extrabold text-amber-700">
                     {totalConejos}
                   </td>
-                  <td class="p-1 pt-3 border-t-2 border-slate-900 text-center text-xl font-extrabold text-green-800">
-                    {totalPerdicesCazadores}
-                  </td>
-                  <td class="p-1 pt-3 border-t-2 border-slate-900"></td>
                 </tr>
               </tfoot>
             </table>
@@ -292,11 +291,7 @@ export function MatrizManos({
       </section>
 
       {/* Botón flotante principal, encima de la barra inferior */}
-      <button
-        type="button"
-        onClick={() => setHojaAbierta(true)}
-        class="fixed z-20 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] h-14 px-6 rounded-2xl bg-green-700 text-white text-lg font-bold shadow-lg shadow-green-900/30 flex items-center gap-2 active:scale-95 transition"
-      >
+      <button type="button" onClick={abrirHoja} class="boton-flotante">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
         </svg>
@@ -321,7 +316,10 @@ export function MatrizManos({
               </label>
               <div class="flex gap-2">
                 <input
+                  ref={refInputNombre}
                   id="input-nuevo-cazador"
+                  enterKeyHint="done"
+                  autoCapitalize="words"
                   type="text"
                   value={nuevoNombre}
                   placeholder="Nombre (ej. Alberto Gómez)"
@@ -339,6 +337,12 @@ export function MatrizManos({
                   Añadir
                 </button>
               </div>
+
+              {ultimoAnadido && (
+                <p class="mt-2 text-sm font-semibold text-green-800" role="status">
+                  ✓ Añadido: {ultimoAnadido}
+                </p>
+              )}
 
               {mostrarSugerencias && sugerencias.length > 0 && (
                 <ul class="mt-2 border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-48 overflow-y-auto">

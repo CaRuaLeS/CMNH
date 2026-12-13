@@ -1,4 +1,5 @@
 import { ConciliacionTapete } from '../types';
+import { formatearPiezas } from '../services/ticket';
 
 interface BannerConciliacionProps {
   conteoFisicoTapete: number;
@@ -29,7 +30,7 @@ export function BannerConciliacion({
           valor: `+${diferencia}`,
           detalle:
             totalCazadores > 0
-              ? `+${excedentePorCazador.toFixed(2).replace('.00', '')} por cazador`
+              ? `+${formatearPiezas(excedentePorCazador)} por cazador`
               : 'sin cazadores',
         }
       : diferencia < 0

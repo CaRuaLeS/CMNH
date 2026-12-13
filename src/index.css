@@ -22,6 +22,10 @@
   .boton-secundario {
     @apply h-12 px-4 rounded-xl bg-white text-slate-900 font-semibold text-base border-[1.5px] border-slate-300 active:scale-95 transition;
   }
+  /* Botón de acción principal, flotando sobre la barra inferior */
+  .boton-flotante {
+    @apply fixed z-20 right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] h-14 px-6 rounded-2xl bg-green-700 text-white text-lg font-bold shadow-lg shadow-green-900/30 flex items-center gap-2 active:scale-95 transition;
+  }
   .chip-pagado {
     @apply inline-flex items-center gap-1 text-xs font-bold text-green-800 bg-green-100 rounded-full px-2.5 py-1;
   }

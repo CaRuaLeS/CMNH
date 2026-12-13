@@ -6,6 +6,11 @@ export function formatearEuros(importe: number): string {
   return `${entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${decimales} €`;
 }
 
+/** Piezas (pueden ser fraccionarias por el excedente) con coma decimal: 1.25 -> "1,25", 1.5 -> "1,5", 2 -> "2". */
+export function formatearPiezas(piezas: number): string {
+  return piezas.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+}
+
 function formatearFechaLarga(fechaIso: string): string {
   const [year, month, day] = fechaIso.split('-').map(Number);
   if (!year || !month || !day) return fechaIso;
@@ -38,8 +43,7 @@ export function generarTicketTexto(
   ];
 
   if (liq.excedentePerdices > 0) {
-    const piezas = liq.excedentePerdices.toFixed(2).replace('.00', '').replace('.', ',');
-    lineas.push(`Excedente del tapete: +${piezas} = ${formatearEuros(liq.importeExcedentePerdices)}`);
+    lineas.push(`Excedente del tapete: +${formatearPiezas(liq.excedentePerdices)} = ${formatearEuros(liq.importeExcedentePerdices)}`);
   }
   if (liq.conejos > 0) {
     lineas.push(
