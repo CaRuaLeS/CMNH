@@ -42,6 +42,8 @@ export function MatrizManos({
   // Intro en el teclado del móvil baja al siguiente cazador en la misma mano
   // (los perros van al final). Tras la última fila salta al primero de la
   // mano siguiente, y tras conejos cierra el teclado.
+  // El teclado numérico del iPhone no tiene Intro: allí se baja con la flecha ˅
+  // de la barra sobre el teclado, que sigue el orden de tabIndex (ordenTab).
   const bajarAlSiguiente = (e: KeyboardEvent) => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
@@ -171,6 +173,12 @@ export function MatrizManos({
 
   const totalConejos = cazadores.reduce((acc, c) => acc + (c.conejos || 0), 0);
 
+  // Orden de foco por mano (columna) y no por cazador: la tecla "siguiente" de
+  // Android, el Tab y la flecha ˅ del iPhone bajan al siguiente de la misma mano.
+  // Mismo recorrido que bajarAlSiguiente: cazadores → perros → mano siguiente → conejos.
+  const filasPorColumna = cazadores.length + 1;
+  const ordenTab = (fila: number, col: number) => 1 + col * filasPorColumna + fila;
+
   // Celdas compactas: 44 px de campo + 4 px de margen, para que quepan más manos en pantalla
   const claseCelda = 'p-0.5 py-1 border-t border-slate-200 text-center';
   const claseCampo = claseCampoTabla(tamanoTabla);
@@ -235,6 +243,7 @@ export function MatrizManos({
                             enterKeyHint="next"
                             data-fila={fila}
                             data-col={mIdx}
+                            tabIndex={ordenTab(fila, mIdx)}
                             onKeyDown={bajarAlSiguiente}
                             value={cazador.perdicesPorMano?.[mIdx] ?? 0}
                             onFocus={(e) => (e.target as HTMLInputElement).select()}
@@ -256,6 +265,7 @@ export function MatrizManos({
                           enterKeyHint={fila === cazadores.length - 1 ? 'done' : 'next'}
                           data-fila={fila}
                           data-col={numeroManos}
+                          tabIndex={ordenTab(fila, numeroManos)}
                           onKeyDown={bajarAlSiguiente}
                           value={cazador.conejos || ''}
                           placeholder="0"
@@ -288,6 +298,7 @@ export function MatrizManos({
                         enterKeyHint="next"
                         data-fila={cazadores.length}
                         data-col={mIdx}
+                        tabIndex={ordenTab(cazadores.length, mIdx)}
                         onKeyDown={bajarAlSiguiente}
                         value={perrosPorMano[mIdx] ?? 0}
                         onFocus={(e) => (e.target as HTMLInputElement).select()}
