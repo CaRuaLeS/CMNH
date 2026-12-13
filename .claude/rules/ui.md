@@ -8,3 +8,4 @@ paths:
 - Payment status (`pagado`, `metodoPago`) stays in stored data for old sessions but is not shown: payments are tracked outside the app. Each hunter's account is shared as a text ticket (`src/services/ticket.ts`).
 - Preact, not React: import hooks from `preact/hooks` and use `class=` in JSX.
 - `src/app.tsx` owns the single `SesionCaza` state and persists it; components get data and `onActualizar*` callbacks through props and never touch storage.
+- Manos table: Enter moves down the same hand to the next hunter (then Perros, then the next hand) using `data-fila` / `data-col` on each input (`bajarAlSiguiente` in `MatrizManos.tsx`). A new input in that table needs both attributes. iPhone number keypads have no Enter key, so this only helps on Android.
