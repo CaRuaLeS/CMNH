@@ -39,6 +39,24 @@ export function MatrizManos({
 
   const abrirHoja = () => setHojaAbierta(true);
 
+  // Intro en el teclado del móvil baja al siguiente cazador en la misma mano
+  // (los perros van al final). Tras la última fila salta al primero de la
+  // mano siguiente, y tras conejos cierra el teclado.
+  const bajarAlSiguiente = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const actual = e.currentTarget as HTMLInputElement;
+    const tabla = actual.closest('table');
+    if (!tabla) return;
+    const col = Number(actual.dataset.col);
+    const fila = Number(actual.dataset.fila);
+    const siguiente =
+      tabla.querySelector<HTMLInputElement>(`input[data-col="${col}"][data-fila="${fila + 1}"]`) ??
+      tabla.querySelector<HTMLInputElement>(`input[data-col="${col + 1}"][data-fila="0"]`);
+    if (siguiente) siguiente.focus();
+    else actual.blur();
+  };
+
   // Tras añadir o quitar, se cierra la hoja y queda a la vista la tabla de manos
   const cerrarHoja = () => {
     setHojaAbierta(false);
@@ -186,7 +204,7 @@ export function MatrizManos({
               </thead>
 
               <tbody>
-                {cazadores.map((cazador) => {
+                {cazadores.map((cazador, fila) => {
                   const totalCazador = (cazador.perdicesPorMano || []).reduce(
                     (acc, v) => acc + (v || 0),
                     0
@@ -214,6 +232,10 @@ export function MatrizManos({
                             inputMode="numeric"
                             min="0"
                             aria-label={`${cazador.nombre}, mano ${mIdx + 1}`}
+                            enterKeyHint="next"
+                            data-fila={fila}
+                            data-col={mIdx}
+                            onKeyDown={bajarAlSiguiente}
                             value={cazador.perdicesPorMano?.[mIdx] ?? 0}
                             onFocus={(e) => (e.target as HTMLInputElement).select()}
                             onInput={(e) => {
@@ -231,6 +253,10 @@ export function MatrizManos({
                           inputMode="numeric"
                           min="0"
                           aria-label={`${cazador.nombre}, conejos`}
+                          enterKeyHint={fila === cazadores.length - 1 ? 'done' : 'next'}
+                          data-fila={fila}
+                          data-col={numeroManos}
+                          onKeyDown={bajarAlSiguiente}
                           value={cazador.conejos || ''}
                           placeholder="0"
                           onFocus={(e) => (e.target as HTMLInputElement).select()}
@@ -259,6 +285,10 @@ export function MatrizManos({
                         inputMode="numeric"
                         min="0"
                         aria-label={`Perros, mano ${mIdx + 1}`}
+                        enterKeyHint="next"
+                        data-fila={cazadores.length}
+                        data-col={mIdx}
+                        onKeyDown={bajarAlSiguiente}
                         value={perrosPorMano[mIdx] ?? 0}
                         onFocus={(e) => (e.target as HTMLInputElement).select()}
                         onInput={(e) => {
@@ -338,8 +368,13 @@ export function MatrizManos({
                   onFocus={() => setMostrarSugerencias(true)}
                   class="campo flex-1"
                 />
-                <button type="button" onClick={() => handleAnadirCazador()} class="boton-primario">
-                  Añadir
+                <button
+                  type="button"
+                  onClick={() => handleAnadirCazador()}
+                  aria-label="Añadir cazador"
+                  class="boton-primario w-12 px-0 text-2xl"
+                >
+                  +
                 </button>
               </div>
 
