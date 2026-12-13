@@ -5,8 +5,10 @@ import {
   calcularConciliacionTapete,
   calcularCuotaSecretariosPorCazador,
   calcularCuotaBotePorCazador,
+  calcularCuotaComidaPorCazador,
   calcularLiquidacionCazador,
-  calcularCierreEmpresa
+  calcularCierreEmpresa,
+  calcularPendienteDespiece
 } from '../services/calculations';
 import { SesionCaza, Cazador, AjustesTemporada } from '../types';
 
@@ -21,6 +23,32 @@ describe('Motor de Cálculos CazaManager', () => {
       expect(redondearA050(10.75)).toBe(11.00);
       expect(redondearA050(10.95)).toBe(11.00);
       expect(redondearA050(0)).toBe(0);
+    });
+  });
+
+  describe('calcularPendienteDespiece', () => {
+    const cz = (id: string, desplumadas: number, envasadasVacio: number): Cazador => ({
+      id, nombre: id, perdicesPorMano: [], conejos: 0, desplumadas, envasadasVacio,
+      pagado: false, metodoPago: 'efectivo',
+    });
+
+    it('resta del tapete lo ya asignado (56 - 5 - 10 - 10 = 31)', () => {
+      expect(calcularPendienteDespiece(56, [cz('a', 0, 5), cz('b', 0, 10), cz('c', 0, 10), cz('d', 0, 0)])).toBe(31);
+    });
+
+    it('queda a 0 al dar el resto y deja 6 sin tocar al quitar 6', () => {
+      expect(calcularPendienteDespiece(56, [cz('a', 0, 5), cz('b', 0, 10), cz('c', 0, 10), cz('d', 0, 31)])).toBe(0);
+      expect(calcularPendienteDespiece(56, [cz('a', 0, 5), cz('b', 0, 10), cz('c', 0, 10), cz('d', 0, 25)])).toBe(6);
+    });
+
+    it('suma peladas y peladas + vacío, y es negativo si se asigna de más', () => {
+      expect(calcularPendienteDespiece(20, [cz('a', 8, 4), cz('b', 3, 0)])).toBe(5);
+      expect(calcularPendienteDespiece(10, [cz('a', 8, 4)])).toBe(-2);
+    });
+
+    it('con tapete 0 o sin cazadores', () => {
+      expect(calcularPendienteDespiece(0, [cz('a', 2, 0)])).toBe(-2);
+      expect(calcularPendienteDespiece(15, [])).toBe(15);
     });
   });
 
@@ -168,6 +196,7 @@ describe('Motor de Cálculos CazaManager', () => {
       conteoFisicoTapete: 48,              // 40 cazadores + 4 perros = 44. Excedente = 4 (2 por cazador)
       numeroSecretarios: 2,                // 2 secretarios * 80 = 160 € / 2 = 80 € por cazador
       botePropinasTotal: 60,               // 60 € / 2 = 30 € por cazador
+      comidaTotal: 0,
       ajustes,
     };
 
@@ -220,6 +249,50 @@ describe('Motor de Cálculos CazaManager', () => {
       expect(cierre.gastoTotalSecretarios).toBe(160.00);
       expect(cierre.totalBotePropinas).toBe(60.00);
       expect(cierre.cazadoresPagados).toBe(1);
+      expect(cierre.totalComida).toBe(0);
+    });
+
+    describe('Comida', () => {
+      it('divide la comida a partes iguales con redondeo a 0,50 €', () => {
+        expect(calcularCuotaComidaPorCazador(100, 4)).toBe(25.00);
+        expect(calcularCuotaComidaPorCazador(100, 3)).toBe(33.50); // 33,33 -> 33,50
+        expect(calcularCuotaComidaPorCazador(0, 4)).toBe(0);
+        expect(calcularCuotaComidaPorCazador(100, 0)).toBe(0);
+      });
+
+      // Misma jornada, con 90 € de comida: 45 € por cazador
+      const sesionConComida: SesionCaza = { ...sesion, comidaTotal: 90 };
+
+      it('suma la cuota de comida al total del cazador', () => {
+        const liq = calcularLiquidacionCazador(cazador1, sesionConComida, conciliacion);
+        expect(liq.cuotaComida).toBe(45.00);
+        // 937,50 € (sin comida) + 45 € = 982,50 €
+        expect(liq.totalAPagar).toBe(982.50);
+      });
+
+      it('cuenta la comida como ingreso de la empresa y entra en el margen neto', () => {
+        const liq1 = calcularLiquidacionCazador(cazador1, sesionConComida, conciliacion);
+        const liq2 = calcularLiquidacionCazador(cazador2, sesionConComida, conciliacion);
+        const cierre = calcularCierreEmpresa(sesionConComida, [liq1, liq2]);
+
+        expect(cierre.totalComida).toBe(90.00);          // 45 + 45
+        expect(cierre.margenNetoEmpresa).toBe(1847.50);  // 1757,50 + 90
+        // 1540 + 30 + 27,50 + 160 + 90 (comida) + 60 (bote) = 1907,50 €
+        expect(cierre.ingresosBrutosTotales).toBe(1907.50);
+        expect(cierre.totalBotePropinas).toBe(60.00);   // el bote sigue fuera del margen
+      });
+
+      it('la comida de la empresa es lo cobrado a los cazadores tras el redondeo', () => {
+        const tres: SesionCaza = {
+          ...sesion,
+          cazadores: [cazador1, cazador2, { ...cazador2, id: 'c3', nombre: 'Rosa' }],
+          comidaTotal: 100,
+        };
+        const conc = calcularConciliacionTapete(tres.cazadores, tres.perdicesPerrosPorMano, tres.conteoFisicoTapete, tres.numeroManos);
+        const liqs = tres.cazadores.map((c) => calcularLiquidacionCazador(c, tres, conc));
+        // 3 × 33,50 € = 100,50 €
+        expect(calcularCierreEmpresa(tres, liqs).totalComida).toBe(100.50);
+      });
     });
   });
 });

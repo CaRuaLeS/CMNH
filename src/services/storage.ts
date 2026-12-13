@@ -3,6 +3,29 @@ import { AjustesTemporada, SesionCaza } from '../types';
 const STORAGE_KEY_SESION = 'cazamanager_sesion_activa_v1';
 const STORAGE_KEY_CATALOGO = 'cazamanager_catalogo_cazadores_v1';
 const STORAGE_KEY_AJUSTES = 'cazamanager_ajustes_temporada_v1';
+const STORAGE_KEY_PREFERENCIAS = 'cazamanager_preferencias_v1';
+
+/** Pasos de tamaño de las tablas de Manos y Despiece: 0 (44 px) a 3. */
+export const TAMANO_TABLA_MAX = 3;
+
+/** Preferencia de pantalla del operador; no forma parte de la sesión de caza. */
+export function cargarTamanoTabla(): number {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_PREFERENCIAS);
+    const valor = raw ? Number(JSON.parse(raw).tamanoTabla) : 0;
+    return Number.isInteger(valor) ? Math.min(TAMANO_TABLA_MAX, Math.max(0, valor)) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function guardarTamanoTabla(tamano: number): void {
+  try {
+    localStorage.setItem(STORAGE_KEY_PREFERENCIAS, JSON.stringify({ tamanoTabla: tamano }));
+  } catch (err) {
+    console.error('Error guardando preferencias en localStorage:', err);
+  }
+}
 
 export const AJUSTES_POR_DEFECTO: AjustesTemporada = {
   precioPerdiz: 35.00,
@@ -102,6 +125,7 @@ export function crearNuevaSesion(): SesionCaza {
     conteoFisicoTapete: 0,
     numeroSecretarios: 0,
     botePropinasTotal: 0,
+    comidaTotal: 0,
     ajustes,
   };
 }
@@ -123,6 +147,8 @@ export function cargarSesionActiva(): SesionCaza {
     if (!Array.isArray(sesion.perdicesPerrosPorMano)) sesion.perdicesPerrosPorMano = [0, 0, 0, 0];
     if (!sesion.numeroManos) sesion.numeroManos = 4;
     if (!sesion.ajustes) sesion.ajustes = cargarAjustes();
+    // Sesiones guardadas antes de existir la comida
+    if (typeof sesion.comidaTotal !== 'number') sesion.comidaTotal = 0;
     return sesion;
   } catch {
     const nueva = crearNuevaSesion();

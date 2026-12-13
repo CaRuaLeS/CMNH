@@ -1,6 +1,7 @@
-import { useState } from 'preact/hooks';
+import { useState, useEffect, useRef } from 'preact/hooks';
 import { Cazador } from '../types';
 import { calcularSubtotalesManos } from '../services/calculations';
+import { claseCampoTabla } from './tamanoTabla';
 
 interface MatrizManosProps {
   cazadores: Cazador[];
@@ -11,6 +12,8 @@ interface MatrizManosProps {
   onActualizarPerdicesPerros: (perdices: number[]) => void;
   onActualizarNumeroManos: (num: number) => void;
   onGuardarNuevoNombre: (nombre: string) => void;
+  /** Paso de tamaño de las tablas elegido en Ajustes (0 = 44 px). */
+  tamanoTabla: number;
 }
 
 export function MatrizManos({
@@ -22,9 +25,44 @@ export function MatrizManos({
   onActualizarPerdicesPerros,
   onActualizarNumeroManos,
   onGuardarNuevoNombre,
+  tamanoTabla,
 }: MatrizManosProps) {
   const [nuevoNombre, setNuevoNombre] = useState('');
   const [mostrarSugerencias, setMostrarSugerencias] = useState(false);
+  const [hojaAbierta, setHojaAbierta] = useState(false);
+  const refInputNombre = useRef<HTMLInputElement>(null);
+
+  // Al abrir la hoja, el teclado sale directamente en el campo del nombre
+  useEffect(() => {
+    if (hojaAbierta) refInputNombre.current?.focus();
+  }, [hojaAbierta]);
+
+  const abrirHoja = () => setHojaAbierta(true);
+
+  // Intro en el teclado del móvil baja al siguiente cazador en la misma mano
+  // (los perros van al final). Tras la última fila salta al primero de la
+  // mano siguiente, y tras conejos cierra el teclado.
+  const bajarAlSiguiente = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const actual = e.currentTarget as HTMLInputElement;
+    const tabla = actual.closest('table');
+    if (!tabla) return;
+    const col = Number(actual.dataset.col);
+    const fila = Number(actual.dataset.fila);
+    const siguiente =
+      tabla.querySelector<HTMLInputElement>(`input[data-col="${col}"][data-fila="${fila + 1}"]`) ??
+      tabla.querySelector<HTMLInputElement>(`input[data-col="${col + 1}"][data-fila="0"]`);
+    if (siguiente) siguiente.focus();
+    else actual.blur();
+  };
+
+  // Tras añadir o quitar, se cierra la hoja y queda a la vista la tabla de manos
+  const cerrarHoja = () => {
+    setHojaAbierta(false);
+    setNuevoNombre('');
+    setMostrarSugerencias(false);
+  };
 
   // Filtrar nombres para autocompletado
   const sugerencias = catalogoCazadores.filter(
@@ -52,13 +90,12 @@ export function MatrizManos({
 
     onGuardarNuevoNombre(nombreFinal);
     onActualizarCazadores([...cazadores, nuevoCazador]);
-    setNuevoNombre('');
-    setMostrarSugerencias(false);
+    cerrarHoja();
   };
 
   // Eliminar cazador
-  const handleEliminarCazador = (id: string) => {
-    if (confirm('¿Eliminar este cazador de la jornada?')) {
+  const handleEliminarCazador = (id: string, nombre: string) => {
+    if (confirm(`¿Eliminar a ${nombre} de la jornada? Se perderán sus capturas.`)) {
       onActualizarCazadores(cazadores.filter((c) => c.id !== id));
     }
   };
@@ -97,6 +134,7 @@ export function MatrizManos({
 
     // Ajustar array de perros
     onActualizarPerdicesPerros([...(perdicesPerrosPorMano || []), 0]);
+    cerrarHoja();
   };
 
   // Eliminar última mano si hay más de 1
@@ -113,6 +151,7 @@ export function MatrizManos({
       onActualizarCazadores(actualizados);
 
       onActualizarPerdicesPerros((perdicesPerrosPorMano || []).slice(0, nuevoTotal));
+      cerrarHoja();
     }
   };
 
@@ -132,225 +171,254 @@ export function MatrizManos({
 
   const totalConejos = cazadores.reduce((acc, c) => acc + (c.conejos || 0), 0);
 
+  // Celdas compactas: 44 px de campo + 4 px de margen, para que quepan más manos en pantalla
+  const claseCelda = 'p-0.5 py-1 border-t border-slate-200 text-center';
+  const claseCampo = claseCampoTabla(tamanoTabla);
+  // Columna fija del nombre: se queda visible al desplazar las manos en horizontal
+  const claseColumnaFija = 'sticky left-0 bg-white z-10 border-r border-slate-200 pr-1.5';
+
   return (
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 sm:p-4 shadow-lg mb-6">
-      {/* Barra de entrada de cazador */}
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800">
-        <div class="relative flex-1">
-          <div class="flex gap-2">
-            <input
-              type="text"
-              value={nuevoNombre}
-              placeholder="Nombre del cazador (ej. Alberto Gómez)..."
-              onInput={(e) => {
-                setNuevoNombre((e.target as HTMLInputElement).value);
-                setMostrarSugerencias(true);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleAnadirCazador();
-              }}
-              onFocus={() => setMostrarSugerencias(true)}
-              class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-            <button
-              type="button"
-              onClick={() => handleAnadirCazador()}
-              class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-sm rounded-lg shadow transition whitespace-nowrap"
-            >
-              + Añadir
-            </button>
-          </div>
+    <>
+      <section class="tarjeta p-1.5 mb-4" aria-label="Capturas por mano">
+        {cazadores.length === 0 ? (
+          <p class="p-6 text-center text-base text-slate-600">
+            Aún no hay cazadores. Pulsa <strong class="text-slate-900">Añadir</strong> para apuntar el primero.
+          </p>
+        ) : (
+          <div class="overflow-x-auto">
+            <table class="w-full border-separate border-spacing-0 tabular-nums">
+              <thead>
+                <tr>
+                  <th scope="col" class={`p-1 pb-2 text-left text-xs font-bold text-slate-600 ${claseColumnaFija}`}>
+                    Cazador · total
+                  </th>
+                  {Array.from({ length: numeroManos }).map((_, idx) => (
+                    <th key={idx} scope="col" class="p-0.5 pb-2 text-center text-xs font-bold text-slate-600">
+                      M{idx + 1}
+                    </th>
+                  ))}
+                  <th scope="col" class="p-0.5 pb-2 text-center text-xs font-bold text-amber-700">
+                    Con.
+                  </th>
+                </tr>
+              </thead>
 
-          {/* Menú flotante de autocompletado */}
-          {mostrarSugerencias && sugerencias.length > 0 && (
-            <div class="absolute left-0 right-0 top-full mt-1 bg-slate-950 border border-slate-700 rounded-lg shadow-2xl z-20 max-h-48 overflow-y-auto">
-              <div class="p-1.5 text-[11px] font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-800">
-                Sugerencias de cazadores:
-              </div>
-              {sugerencias.map((sug) => (
-                <button
-                  type="button"
-                  key={sug}
-                  onClick={() => handleAnadirCazador(sug)}
-                  class="w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 hover:text-emerald-400 transition flex items-center justify-between"
-                >
-                  <span>{sug}</span>
-                  <span class="text-xs text-slate-500">+ seleccionar</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
+              <tbody>
+                {cazadores.map((cazador, fila) => {
+                  const totalCazador = (cazador.perdicesPorMano || []).reduce(
+                    (acc, v) => acc + (v || 0),
+                    0
+                  );
+                  return (
+                    <tr key={cazador.id}>
+                      <th scope="row" class={`p-0 border-t border-slate-200 text-left ${claseColumnaFija}`}>
+                        <button
+                          type="button"
+                          onClick={() => handleEliminarCazador(cazador.id, cazador.nombre)}
+                          aria-label={`${cazador.nombre}, total ${totalCazador}. Pulsa para eliminar`}
+                          class="w-[5.75rem] min-h-[3rem] px-1 py-1 flex flex-col items-start justify-center text-left rounded-lg active:bg-red-50"
+                        >
+                          <span class="block w-full text-sm font-semibold text-slate-900 leading-tight truncate">
+                            {cazador.nombre}
+                          </span>
+                          <span class="block text-lg font-extrabold text-slate-900 leading-tight">{totalCazador}</span>
+                        </button>
+                      </th>
 
-        {/* Acciones de gestión de Manos */}
-        <div class="flex items-center gap-2 self-end sm:self-auto">
-          {numeroManos > 1 && (
-            <button
-              type="button"
-              onClick={handleEliminarUltimaMano}
-              class="px-2.5 py-1.5 bg-slate-800 hover:bg-red-950 text-slate-400 hover:text-red-400 border border-slate-700 rounded-lg text-xs font-semibold transition"
-              title="Eliminar última mano"
-            >
-              - Quitar Mano
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleAnadirMano}
-            class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-emerald-400 border border-slate-700 rounded-lg text-xs font-semibold transition flex items-center gap-1"
-          >
-            <span>+</span> Añadir Mano ({numeroManos + 1})
-          </button>
-        </div>
-      </div>
+                      {Array.from({ length: numeroManos }).map((_, mIdx) => (
+                        <td key={mIdx} class={claseCelda}>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min="0"
+                            aria-label={`${cazador.nombre}, mano ${mIdx + 1}`}
+                            enterKeyHint="next"
+                            data-fila={fila}
+                            data-col={mIdx}
+                            onKeyDown={bajarAlSiguiente}
+                            value={cazador.perdicesPorMano?.[mIdx] ?? 0}
+                            onFocus={(e) => (e.target as HTMLInputElement).select()}
+                            onInput={(e) => {
+                              const val = parseInt((e.target as HTMLInputElement).value, 10);
+                              handleCambioPerdiz(cazador.id, mIdx, isNaN(val) ? 0 : val);
+                            }}
+                            class={claseCampo}
+                          />
+                        </td>
+                      ))}
 
-      {/* Tabla Matriz con scroll horizontal en móvil */}
-      <div class="overflow-x-auto rounded-lg border border-slate-800 shadow-inner">
-        <table class="w-full text-left border-collapse min-w-[500px]">
-          <thead>
-            <tr class="bg-slate-950/80 text-slate-400 text-xs uppercase tracking-wider border-b border-slate-800">
-              <th class="p-3 sticky left-0 bg-slate-950 z-10 w-40 sm:w-48 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.5)]">
-                Cazador
-              </th>
-              {Array.from({ length: numeroManos }).map((_, idx) => (
-                <th key={idx} class="p-3 text-center min-w-[65px] font-bold text-slate-300">
-                  Mano {idx + 1}
-                </th>
-              ))}
-              <th class="p-3 text-center min-w-[65px] font-bold text-amber-400">
-                Conejos
-              </th>
-              <th class="p-3 text-center min-w-[75px] text-emerald-400 font-black">
-                Total
-              </th>
-              <th class="p-3 text-center w-12"></th>
-            </tr>
-          </thead>
-
-          <tbody class="divide-y divide-slate-800/60 text-sm">
-            {cazadores.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={numeroManos + 4}
-                  class="p-8 text-center text-slate-500 italic bg-slate-950/30"
-                >
-                  No hay cazadores registrados todavía. Escribe un nombre arriba y pulsa &quot;+ Añadir&quot;.
-                </td>
-              </tr>
-            ) : (
-              cazadores.map((cazador) => {
-                const totalCazador = (cazador.perdicesPorMano || []).reduce(
-                  (acc, v) => acc + (v || 0),
-                  0
-                );
-                return (
-                  <tr key={cazador.id} class="hover:bg-slate-800/40 transition">
-                    <td class="p-2.5 font-medium text-white sticky left-0 bg-slate-900 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.5)] truncate max-w-[160px]">
-                      {cazador.nombre}
-                    </td>
-
-                    {Array.from({ length: numeroManos }).map((_, mIdx) => (
-                      <td key={mIdx} class="p-1.5 text-center">
+                      <td class={claseCelda}>
                         <input
                           type="number"
+                          inputMode="numeric"
                           min="0"
-                          value={cazador.perdicesPorMano?.[mIdx] ?? 0}
+                          aria-label={`${cazador.nombre}, conejos`}
+                          enterKeyHint={fila === cazadores.length - 1 ? 'done' : 'next'}
+                          data-fila={fila}
+                          data-col={numeroManos}
+                          onKeyDown={bajarAlSiguiente}
+                          value={cazador.conejos || ''}
+                          placeholder="0"
                           onFocus={(e) => (e.target as HTMLInputElement).select()}
                           onInput={(e) => {
                             const val = parseInt((e.target as HTMLInputElement).value, 10);
-                            handleCambioPerdiz(cazador.id, mIdx, isNaN(val) ? 0 : val);
+                            handleCambioConejos(cazador.id, isNaN(val) ? 0 : val);
                           }}
-                          class="w-14 h-11 text-center font-bold text-base bg-slate-950 text-white border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          class={`${claseCampo} text-amber-700`}
                         />
                       </td>
-                    ))}
+                    </tr>
+                  );
+                })}
 
-                    <td class="p-1.5 text-center">
+                {/* FILA DE PERROS (NO FACTURABLE) */}
+                <tr>
+                  <th scope="row" class={`p-1 border-t border-slate-200 text-left ${claseColumnaFija}`}>
+                    <span class="block text-sm font-bold text-sky-700 leading-tight">Perros</span>
+                    <span class="block text-lg font-extrabold text-sky-700 leading-tight">{totalPerdicesPerros}</span>
+                    <span class="block text-[11px] font-medium text-slate-600">no se cobra</span>
+                  </th>
+                  {Array.from({ length: numeroManos }).map((_, mIdx) => (
+                    <td key={mIdx} class={claseCelda}>
                       <input
                         type="number"
+                        inputMode="numeric"
                         min="0"
-                        value={cazador.conejos || ''}
-                        placeholder="0"
+                        aria-label={`Perros, mano ${mIdx + 1}`}
+                        enterKeyHint="next"
+                        data-fila={cazadores.length}
+                        data-col={mIdx}
+                        onKeyDown={bajarAlSiguiente}
+                        value={perrosPorMano[mIdx] ?? 0}
                         onFocus={(e) => (e.target as HTMLInputElement).select()}
                         onInput={(e) => {
                           const val = parseInt((e.target as HTMLInputElement).value, 10);
-                          handleCambioConejos(cazador.id, isNaN(val) ? 0 : val);
+                          handleCambioPerro(mIdx, isNaN(val) ? 0 : val);
                         }}
-                        class="w-14 h-11 text-center font-bold text-base bg-slate-950 text-amber-300 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+                        class={`${claseCampo} text-sky-700 border-sky-300`}
                       />
                     </td>
+                  ))}
+                  <td class={`${claseCelda} text-slate-400`}>–</td>
+                </tr>
+              </tbody>
 
-                    <td class="p-2.5 text-center font-black text-emerald-400 text-base">
-                      {totalCazador}
+              {/* SUBTOTAL DE CAZADORES POR MANO */}
+              <tfoot>
+                <tr>
+                  <th scope="row" class={`p-1 pt-2 border-t-2 border-t-slate-900 text-left ${claseColumnaFija}`}>
+                    <span class="block text-xs font-bold text-slate-600 leading-tight">Cazadores</span>
+                    <span class="block text-xl font-extrabold text-green-800 leading-tight">{totalPerdicesCazadores}</span>
+                  </th>
+                  {subtotalesCazadoresPorMano.map((sub, idx) => (
+                    <td key={idx} class="p-0.5 pt-2 border-t-2 border-slate-900 text-center text-lg font-extrabold text-slate-900">
+                      {sub}
                     </td>
+                  ))}
+                  <td class="p-0.5 pt-2 border-t-2 border-slate-900 text-center text-lg font-extrabold text-amber-700">
+                    {totalConejos}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
+      </section>
 
-                    <td class="p-2.5 text-center">
+      {/* Botón flotante principal, encima de la barra inferior */}
+      <button type="button" onClick={abrirHoja} class="boton-flotante">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Añadir
+      </button>
+
+      {/* Hoja inferior: añadir cazador y gestionar manos */}
+      {hojaAbierta && (
+        <div class="fixed inset-0 z-40 flex items-end bg-slate-900/40" onClick={cerrarHoja}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Añadir cazador o mano"
+            class="w-full max-w-3xl mx-auto bg-white rounded-t-3xl p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] flex flex-col gap-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div class="w-10 h-1.5 rounded-full bg-slate-300 self-center" aria-hidden="true"></div>
+
+            <div class="relative">
+              <label for="input-nuevo-cazador" class="etiqueta block mb-1">
+                Nuevo cazador
+              </label>
+              <div class="flex gap-2">
+                <input
+                  ref={refInputNombre}
+                  id="input-nuevo-cazador"
+                  enterKeyHint="done"
+                  autoCapitalize="words"
+                  type="text"
+                  value={nuevoNombre}
+                  placeholder="Nombre (ej. Alberto Gómez)"
+                  onInput={(e) => {
+                    setNuevoNombre((e.target as HTMLInputElement).value);
+                    setMostrarSugerencias(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleAnadirCazador();
+                  }}
+                  onFocus={() => setMostrarSugerencias(true)}
+                  class="campo flex-1"
+                />
+                <button
+                  type="button"
+                  onClick={() => handleAnadirCazador()}
+                  aria-label="Añadir cazador"
+                  class="boton-primario w-12 px-0 text-2xl"
+                >
+                  +
+                </button>
+              </div>
+
+              {mostrarSugerencias && sugerencias.length > 0 && (
+                <ul class="mt-2 border border-slate-200 rounded-xl divide-y divide-slate-200 max-h-48 overflow-y-auto">
+                  {sugerencias.map((sug) => (
+                    <li key={sug}>
                       <button
                         type="button"
-                        onClick={() => handleEliminarCazador(cazador.id)}
-                        class="p-1.5 text-slate-500 hover:text-red-400 hover:bg-red-950/30 rounded transition"
-                        title="Eliminar cazador"
-                        aria-label={`Eliminar cazador ${cazador.nombre}`}
+                        onClick={() => handleAnadirCazador(sug)}
+                        class="w-full h-12 px-3 text-left text-base font-medium text-slate-900 flex items-center justify-between active:bg-green-50"
                       >
-                        ✕
+                        <span>{sug}</span>
+                        <span class="text-sm text-green-800 font-semibold">+ añadir</span>
                       </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-            {/* FILA DE SUBTOTAL DE CAZADORES POR MANO */}
-            <tr class="bg-slate-950 font-bold border-t-2 border-slate-700">
-              <td class="p-3 sticky left-0 bg-slate-950 text-emerald-400 uppercase text-xs tracking-wider shadow-[2px_0_5px_-2px_rgba(0,0,0,0.5)]">
-                Subtotal Cazadores
-              </td>
-              {subtotalesCazadoresPorMano.map((sub, idx) => (
-                <td key={idx} class="p-3 text-center text-emerald-400 text-base font-black">
-                  {sub}
-                </td>
-              ))}
-              <td class="p-3 text-center text-amber-400 text-base font-black">
-                {totalConejos}
-              </td>
-              <td class="p-3 text-center text-emerald-400 text-lg font-black bg-emerald-950/20">
-                {totalPerdicesCazadores}
-              </td>
-              <td class="p-3"></td>
-            </tr>
+            <div>
+              <span class="etiqueta block mb-1">Manos de la jornada: {numeroManos}</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleEliminarUltimaMano}
+                  disabled={numeroManos <= 1}
+                  class="boton-secundario disabled:opacity-40"
+                >
+                  − Quitar mano {numeroManos}
+                </button>
+                <button type="button" onClick={handleAnadirMano} class="boton-secundario text-green-800">
+                  + Añadir mano {numeroManos + 1}
+                </button>
+              </div>
+            </div>
 
-            {/* FILA DE PERROS (NO FACTURABLE) DIRECTAMENTE DEBAJO DEL SUBTOTAL */}
-            <tr class="bg-slate-950/90 font-medium border-t border-slate-800">
-              <td class="p-3 sticky left-0 bg-slate-950 text-sky-400 text-xs shadow-[2px_0_5px_-2px_rgba(0,0,0,0.5)]">
-                <div>
-                  <div class="font-bold">Perros</div>
-                  <div class="text-[10px] text-slate-500 font-normal">No facturable</div>
-                </div>
-              </td>
-              {Array.from({ length: numeroManos }).map((_, mIdx) => (
-                <td key={mIdx} class="p-1.5 text-center">
-                  <input
-                    type="number"
-                    min="0"
-                    value={perrosPorMano[mIdx] ?? 0}
-                    onFocus={(e) => (e.target as HTMLInputElement).select()}
-                    onInput={(e) => {
-                      const val = parseInt((e.target as HTMLInputElement).value, 10);
-                      handleCambioPerro(mIdx, isNaN(val) ? 0 : val);
-                    }}
-                    class="w-14 h-11 text-center font-bold text-base bg-slate-950 text-sky-300 border border-sky-600/40 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  />
-                </td>
-              ))}
-              <td class="p-3 text-center text-slate-600 font-bold">-</td>
-              <td class="p-3 text-center text-sky-400 text-base font-black bg-sky-950/20">
-                {totalPerdicesPerros}
-              </td>
-              <td class="p-3"></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+            <button type="button" onClick={cerrarHoja} class="boton-secundario w-full">
+              Cerrar
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
