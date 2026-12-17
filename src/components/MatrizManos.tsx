@@ -319,7 +319,7 @@ export function MatrizManos({
                 <tr>
                   <th scope="row" class={`p-1 pt-2 border-t-2 border-t-slate-900 text-left ${claseColumnaFija}`}>
                     <span class="block text-xs font-bold text-slate-600 leading-tight">Cazadores</span>
-                    <span class="block text-xl font-extrabold text-green-800 leading-tight">{totalPerdicesCazadores}</span>
+                    <span class="block text-xl font-extrabold text-perdiz-800 leading-tight">{totalPerdicesCazadores}</span>
                   </th>
                   {subtotalesCazadoresPorMano.map((sub, idx) => (
                     <td key={idx} class="p-0.5 pt-2 border-t-2 border-slate-900 text-center text-lg font-extrabold text-slate-900">
@@ -396,10 +396,10 @@ export function MatrizManos({
                       <button
                         type="button"
                         onClick={() => handleAnadirCazador(sug)}
-                        class="w-full h-12 px-3 text-left text-base font-medium text-slate-900 flex items-center justify-between active:bg-green-50"
+                        class="w-full h-12 px-3 text-left text-base font-medium text-slate-900 flex items-center justify-between active:bg-perdiz-50"
                       >
                         <span>{sug}</span>
-                        <span class="text-sm text-green-800 font-semibold">+ añadir</span>
+                        <span class="text-sm text-perdiz-800 font-semibold">+ añadir</span>
                       </button>
                     </li>
                   ))}
@@ -418,7 +418,7 @@ export function MatrizManos({
                 >
                   − Quitar mano {numeroManos}
                 </button>
-                <button type="button" onClick={handleAnadirMano} class="boton-secundario text-green-800">
+                <button type="button" onClick={handleAnadirMano} class="boton-secundario text-perdiz-800">
                   + Añadir mano {numeroManos + 1}
                 </button>
               </div>

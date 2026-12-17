@@ -120,7 +120,7 @@ export function ModalAjustes({
 
           {/* SECCIÓN 1: TARIFAS DE TEMPORADA */}
           <div class="pt-4">
-            <h4 class="text-sm font-bold text-green-800 mb-3">
+            <h4 class="text-sm font-bold text-perdiz-800 mb-3">
               Tarifas Vigentes de la Temporada
             </h4>
 

@@ -35,7 +35,7 @@ export function BannerConciliacion({
         }
       : diferencia < 0
       ? { caja: 'bg-slate-100 text-slate-800', titulo: 'Diferencia', valor: `${diferencia}`, detalle: 'piezas por cobrar' }
-      : { caja: 'bg-green-100 text-green-900', titulo: 'Balance', valor: '0', detalle: 'cuadrado exacto' };
+      : { caja: 'bg-perdiz-100 text-perdiz-900', titulo: 'Balance', valor: '0', detalle: 'cuadrado exacto' };
 
   return (
     <section class="tarjeta p-3 mb-3 grid grid-cols-3 gap-2 items-start" aria-label="Conciliación del tapete">

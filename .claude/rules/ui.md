@@ -3,9 +3,10 @@ paths:
   - "src/components/**"
   - "src/app.tsx"
 ---
-- Used outdoors, one-handed, on a phone: numeric inputs are at least 44px tall (`h-11`) and select their content on focus, light theme: white cards (`.tarjeta`) on slate-100, slate-900 text, green-700 for primary actions, amber for tapete/conejos, sky for perros. Shared classes live in `src/index.css`.
+- Used outdoors, one-handed, on a phone: numeric inputs are at least 44px tall (`h-11`) and select their content on focus, light theme: white cards (`.tarjeta`) on slate-100, slate-900 text, perdiz-700 (partridge red, `perdiz` scale in `tailwind.config.js`) for primary actions and perdiz-800/100 for accents, no green, amber for tapete/conejos, sky for perros. Shared classes live in `src/index.css`.
 - Navigation is the bottom bar (`BarraInferior`); the main action is a floating button above it. Header, bottom bar, sheets and floating buttons must respect `env(safe-area-inset-*)` (iPhone notch and home bar).
 - Payment status (`pagado`, `metodoPago`) stays in stored data for old sessions but is not shown: payments are tracked outside the app. Each hunter's account is shared as a text ticket (`src/services/ticket.ts`).
 - Preact, not React: import hooks from `preact/hooks` and use `class=` in JSX.
 - `src/app.tsx` owns the single `SesionCaza` state and persists it; components get data and `onActualizar*` callbacks through props and never touch storage.
 - Manos table: Enter moves down the same hand to the next hunter (then Perros, then the next hand) using `data-fila` / `data-col` on each input (`bajarAlSiguiente` in `MatrizManos.tsx`). Each input also gets a column-major `tabIndex` from `ordenTab`, so Android's "next" key, Tab and the iPhone's ˅ arrow above the keyboard follow the same order (iPhone number keypads have no Enter key). A new input in that table needs all three.
+- App icons in `public/`: `pwa-*` (rounded, purpose any) and `pwa-maskable-*` (full-bleed background, bird inside the central 80% safe zone so Android's circle mask doesn't crop it). Keep both sets when changing the icon.

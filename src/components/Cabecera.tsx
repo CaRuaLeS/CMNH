@@ -27,7 +27,7 @@ function formatearFecha(fechaIso: string): string {
 
 export function Cabecera({ pestanaActiva, fecha, totalCazadores, resumen }: CabeceraProps) {
   return (
-    <header class="sticky top-0 z-30 bg-white border-b border-slate-200 pt-[env(safe-area-inset-top)]">
+    <header class="sticky top-0 z-30 bg-white border-b-2 border-perdiz-700 pt-[env(safe-area-inset-top)]">
       <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <div class="min-w-0">
           <h1 class="text-2xl font-extrabold text-slate-900 leading-tight">
@@ -38,7 +38,7 @@ export function Cabecera({ pestanaActiva, fecha, totalCazadores, resumen }: Cabe
             {totalCazadores === 1 ? 'cazador' : 'cazadores'}
           </p>
         </div>
-        <span class="shrink-0 text-sm font-bold text-green-800 bg-green-100 rounded-full px-3 py-1.5 tabular-nums whitespace-nowrap">
+        <span class="shrink-0 text-sm font-bold text-perdiz-800 bg-perdiz-100 rounded-full px-3 py-1.5 tabular-nums whitespace-nowrap">
           {resumen}
         </span>
       </div>
