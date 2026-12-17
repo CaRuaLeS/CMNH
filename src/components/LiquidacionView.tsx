@@ -311,7 +311,7 @@ export function LiquidacionView({
                       )}
                       <div class="flex items-baseline justify-between pt-3 border-t-2 border-slate-900 mt-1">
                         <span class="text-lg font-extrabold text-slate-900">Total</span>
-                        <span class="text-2xl font-extrabold text-green-800 tabular-nums">{formatearEuros(liq.totalAPagar)}</span>
+                        <span class="text-2xl font-extrabold text-perdiz-800 tabular-nums">{formatearEuros(liq.totalAPagar)}</span>
                       </div>
                       <p class="text-sm text-slate-600 mt-2">
                         Perros: {liq.perdicesPerrosExcluidas} piezas en la jornada (no se cobran).
@@ -338,7 +338,7 @@ export function LiquidacionView({
       {subVista === 'empresa' && (
         <section class="tarjeta p-4" aria-label="Cierre de la empresa">
           <span class="etiqueta block">Margen neto de la empresa</span>
-          <span class="block text-3xl font-extrabold text-green-800 tabular-nums mb-3">
+          <span class="block text-3xl font-extrabold text-perdiz-800 tabular-nums mb-3">
             {formatearEuros(cierre.margenNetoEmpresa)}
           </span>
           <Linea
@@ -381,7 +381,7 @@ export function LiquidacionView({
           <Linea concepto="Bote de propinas repartido" detalle="Recaudado y distribuido" importe={formatearEuros(cierre.totalBotePropinas)} />
           <div class="flex items-baseline justify-between pt-3 border-t-2 border-slate-900 mt-1">
             <span class="text-lg font-extrabold text-slate-900">Margen neto</span>
-            <span class="text-2xl font-extrabold text-green-800 tabular-nums">{formatearEuros(cierre.margenNetoEmpresa)}</span>
+            <span class="text-2xl font-extrabold text-perdiz-800 tabular-nums">{formatearEuros(cierre.margenNetoEmpresa)}</span>
           </div>
         </section>
       )}

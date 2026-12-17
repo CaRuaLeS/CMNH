@@ -7,15 +7,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          500: '#22c55e',
-          600: '#16a34a',
-          700: '#15803d',
-          800: '#166534',
-          900: '#14532d',
-        }
+        // Rojo perdiz: pico y anillo del ojo de la perdiz roja (icono de la app)
+        perdiz: {
+          50: '#fdf4f3',
+          100: '#fbe5e2',
+          200: '#f6cbc5',
+          300: '#eda59b',
+          400: '#e07462',
+          500: '#cd4a39',
+          600: '#b5352b',
+          700: '#962b23',
+          800: '#7b2620',
+          900: '#66221d',
+        },
       }
     },
   },

@@ -41,7 +41,7 @@ export function ServiciosYCostes({
     );
   } else if (pendiente === 0) {
     contador = (
-      <p class="text-base font-bold text-green-800">
+      <p class="text-base font-bold text-perdiz-800">
         Todo repartido
         <span class="block text-xs font-semibold text-slate-600">{totalTapete} de {totalTapete} en el tapete</span>
       </p>
@@ -151,7 +151,7 @@ export function ServiciosYCostes({
                 <th scope="row" class="p-1 pt-3 border-t-2 border-slate-900 text-left text-sm font-extrabold">Total</th>
                 <td class="p-1 pt-3 border-t-2 border-slate-900 text-center text-lg font-extrabold text-amber-700">{totalDesplumadas}</td>
                 <td class="p-1 pt-3 border-t-2 border-slate-900 text-center text-lg font-extrabold text-sky-700">{totalVacio}</td>
-                <td class="p-1 pt-3 border-t-2 border-slate-900 text-right text-lg font-extrabold text-green-800 whitespace-nowrap">
+                <td class="p-1 pt-3 border-t-2 border-slate-900 text-right text-lg font-extrabold text-perdiz-800 whitespace-nowrap">
                   {formatearEuros(totalDesplumadas * ajustes.precioDesplumado + totalVacio * ajustes.precioVacio)}
                 </td>
               </tr>

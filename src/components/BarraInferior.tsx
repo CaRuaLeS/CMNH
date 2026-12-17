@@ -75,9 +75,9 @@ export function BarraInferior({ pestanaActiva, onCambiarPestana, onAbrirAjustes 
               type="button"
               onClick={() => onCambiarPestana(id)}
               aria-current={activa ? 'page' : undefined}
-              class={`${claseBoton} ${activa ? 'text-green-800 font-bold' : 'text-slate-600 font-semibold'}`}
+              class={`${claseBoton} ${activa ? 'text-perdiz-800 font-bold' : 'text-slate-600 font-semibold'}`}
             >
-              <span class={`px-5 py-1 rounded-full ${activa ? 'bg-green-100' : ''}`}>
+              <span class={`px-5 py-1 rounded-full ${activa ? 'bg-perdiz-100' : ''}`}>
                 <Icono nombre={id} />
               </span>
               {texto}
